@@ -315,7 +315,7 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
         <h3>Hardware</h3>
         <p><b>Follower.</b> The Hexfellow Maver X4: a swerve-drive base, a lift, two 7-DoF arms with GP80 grippers and a ZED&nbsp;2i head camera. Its motors report position, velocity and torque, which is all NEXT needs.</p>
         <p><b>Leader arms.</b> Two 3D-printed 7-DoF arms (CAD by Reno Zhao), read over one U2D2 bus at 1&nbsp;Mbps, Dynamixel Protocol&nbsp;2.0. The software only pings and reads the servos; it never changes their settings or moves them. The left arm uses IDs 1–7 and the right arm 11–17; IDs 8 and 18 are grip triggers.</p>
-        <p><b>Tripod mount.</b> A PETG adapter, 56&nbsp;×&nbsp;56&nbsp;×&nbsp;73&nbsp;mm, replaces the aluminium mast: a 40.3&nbsp;mm square plug locked by the torso's upper M6 crossbolt on top, three slots that straddle the tripod's casting lobes below, held by the tripod's own knob.</p>
+        <p><b>Tripod mount.</b> A PETG adapter, 59&nbsp;×&nbsp;56&nbsp;×&nbsp;73&nbsp;mm, replaces the aluminium mast: a 40.3&nbsp;mm square plug locked by the torso's upper M6 crossbolt on top, three slots that straddle the tripod's casting lobes below, held by the tripod's own knob. <a href="https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design/tree/Add-tripod-mount/Tripod_mount">STL and CAD source</a>.</p>
         <table class="parts">
           <thead><tr><th>Part</th><th class="n">Qty</th></tr></thead>
           <tbody>
@@ -539,6 +539,7 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
         <ul>
           <li>Leader-arm teleoperation for one arm</li>
           <li>Free-motion data collection on the Hexfellow</li>
+          <li>NEXT training</li>
         </ul>
         <a href="https://github.com/gong208">github.com/gong208</a>
       </article>
@@ -549,6 +550,7 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
         <ul>
           <li>Designed the first version of the single leader arm; assembled the right leader arm and built the tripod mount</li>
           <li>Leader-arm teleoperation for two arms</li>
+          <li>NEXT training</li>
           <li>Built the project website</li>
         </ul>
         <a href="https://github.com/H-Paperbox">github.com/H-Paperbox</a>
@@ -582,7 +584,7 @@ footer p{margin:0 0 8px;max-width:80ch}
         <h3>Hardware</h3>
         <ul>
           <li><a href="https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design">Leader arm CAD</a><span>Printed links, torso and assembly notes</span></li>
-          <li><a href="files/torso_tripod_spider_adapter.stl">Tripod adapter STL</a><span class="todo">add files/torso_tripod_spider_adapter.stl</span></li>
+          <li><a href="https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design/tree/Add-tripod-mount/Tripod_mount">Tripod mount (F05)</a><span>Adapter STL, parametric CAD source and fit-test pieces</span></li>
           <li><a href="https://emanual.robotis.com/docs/en/dxl/x/xm430-w210/">XM430-W210 datasheet</a><span>Shoulder servos</span></li>
           <li><a href="https://emanual.robotis.com/docs/en/dxl/x/xc330-t288/">XC330-T288 datasheet</a><span>Elbow and wrist servos</span></li>
         </ul>

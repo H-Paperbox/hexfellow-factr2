@@ -33,7 +33,7 @@ A missing file shows a striped placeholder with its file name, so the page alway
 | `videos/compliance_real.mp4` | Videos, row 3 right: compliant control on the real Hexfellow | 4:3 works best |
 | `videos/compliance_trajectory.mp4` | Results, Closing the loop: tracking a line | added |
 | `videos/compliance_fixed_goal.mp4` | Results, Closing the loop: holding a fixed goal | screen recording, any aspect (letterboxed) |
-| `files/torso_tripod_spider_adapter.stl` | Tripod adapter | linked under Additional materials |
+| (link) | Tripod mount | linked to Reno's repo, branch Add-tripod-mount: https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design/tree/Add-tripod-mount/Tripod_mount |
 
 To use a different file name, change the `src` in `index.html`.
 

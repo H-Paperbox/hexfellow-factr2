@@ -36,7 +36,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 <style>
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#0d1210;isolation:isolate}
 .hero canvas,.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero video{z-index:1;object-position:50% 30%}
+.hero video{z-index:1;object-position:50% 50%}
 .hero .shade{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(8,12,10,.25) 0%,rgba(8,12,10,0) 35%,rgba(8,12,10,.55) 78%,rgba(8,12,10,.8) 100%)}
 .hero-in{position:absolute;z-index:3;left:0;right:0;bottom:clamp(40px,9vh,96px);color:#fff}
 .hero h1{font-size:clamp(44px,8vw,92px);font-weight:800;letter-spacing:-.02em}
@@ -55,8 +55,8 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 </style>
 <header class="hero" id="top">
   <canvas id="trace" aria-hidden="true"></canvas>
-  <!-- Hero video: forward-then-reverse loop of IMG_0972 (6.5 s, 1920x1440, no audio, H.264). See README.md for the ffmpeg command. -->
-  <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="images/hero_poster.jpg" aria-label="The Hexfellow Maver X4 with both arms raised">
+  <!-- Hero video (9.4 s, 1920x1080, no audio, H.264): 5 s of IMG_0972, a 0.6 s fade, then IMG_0993 / 0994 / 0997 side by side for 5 s. See README.md. -->
+  <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="images/hero_poster.jpg" aria-label="The Hexfellow Maver X4, then three teleoperation sessions with the leader arms side by side">
     <source src="videos/hero.mp4" type="video/mp4">
   </video>
   <div class="shade"></div>
@@ -193,7 +193,7 @@ figcaption strong{color:var(--ink);display:block;font-size:16px}
   <div class="wrap">
     <div class="head">
       <h2>In simulation, then on the real <span class="t">Hexfellow</span></h2>
-      <p>Left: MuJoCo. Right: the robot. Top row: NEXT's estimated external torque. Bottom row: leader-arm teleoperation. Clips loop; use the controls to pause.</p>
+      <p>First two rows: simulation on the left, the real robot on the right; NEXT's estimated external torque, then leader-arm teleoperation. Last row: force feedback and compliant control on the real Hexfellow. Clips loop; use the controls to pause.</p>
     </div>
     <div class="vids">
       <figure class="clip">
@@ -210,7 +210,15 @@ figcaption strong{color:var(--ink);display:block;font-size:16px}
       </figure>
       <figure class="clip">
         <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/teleop_real.mp4" type="video/mp4"></video><div class="ph"><b>Leader-arm teleoperation on the real Hexfellow</b>add videos/teleop_real.mp4</div></div>
-        <figcaption><span class="where real">Real robot</span><strong>Leader-arm teleoperation on the real Hexfellow</strong>The leader arms drive the real robot through the same control path as in simulation.</figcaption>
+        <figcaption><span class="where real">Real robot</span><strong>Leader-arm teleoperation on the real Hexfellow</strong>Both leader arms on the tripod drive the real Hexfellow's arms, through the same control path as in simulation.</figcaption>
+      </figure>
+      <figure class="clip">
+        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/force_feedback_real.mp4" type="video/mp4"></video><div class="ph"><b>Feeling contact through the leader arm</b>add videos/force_feedback_real.mp4</div></div>
+        <figcaption><span class="where real">Real robot</span><strong>Feeling contact through the leader arm</strong>Teleoperating the Hexfellow with the leader arms: when the robot meets an external force, the operator feels it in the leader arm.</figcaption>
+      </figure>
+      <figure class="clip">
+        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/compliance_real.mp4" type="video/mp4"></video><div class="ph"><b>Compliant control on the real Hexfellow</b>add videos/compliance_real.mp4</div></div>
+        <figcaption><span class="where real">Real robot</span><strong>Compliant control on the real Hexfellow</strong>The Hexfellow on its own under compliant control: it gives way to a push and recovers after release.</figcaption>
       </figure>
     </div>
   </div>

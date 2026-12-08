@@ -24,11 +24,13 @@ A missing file shows a striped placeholder with its file name, so the page alway
 
 | File | What | Notes |
 |---|---|---|
-| `videos/hero.mp4` | Full-screen background on open | added: forward-backward loop, 6.5 s, no audio |
-| `videos/push_truth_vs_est.mp4` | Videos, top left: NEXT estimate vs. ground truth (sim) | added |
-| `videos/next_real_free.mp4` | Videos, top right: NEXT on the real Hexfellow, free motion | 4:3 works best |
-| `videos/leader_to_sim.mp4` | Videos, bottom left: leader-arm teleop in simulation | added |
-| `videos/teleop_real.mp4` | Videos, bottom right: leader-arm teleop on the real Hexfellow | 4:3 works best |
+| `videos/hero.mp4` | Full-screen background on open | added: robot clip, then three teleop clips side by side, 9.4 s |
+| `videos/push_truth_vs_est.mp4` | Videos, row 1 left: NEXT estimate vs. ground truth (sim) | added |
+| `videos/next_real_free.mp4` | Videos, row 1 right: NEXT on the real Hexfellow, free motion | 4:3 works best |
+| `videos/leader_to_sim.mp4` | Videos, row 2 left: leader-arm teleop in simulation | added |
+| `videos/teleop_real.mp4` | Videos, row 2 right: leader-arm teleop on the real Hexfellow | added |
+| `videos/force_feedback_real.mp4` | Videos, row 3 left: teleop with force feedback to the leader arm | 4:3 works best |
+| `videos/compliance_real.mp4` | Videos, row 3 right: compliant control on the real Hexfellow | 4:3 works best |
 | `videos/compliance_trajectory.mp4` | Results, Closing the loop: tracking a line | added |
 | `videos/compliance_fixed_goal.mp4` | Results, Closing the loop: holding a fixed goal | screen recording, any aspect (letterboxed) |
 | `files/torso_tripod_spider_adapter.stl` | Tripod adapter | linked under Additional materials |
@@ -51,11 +53,15 @@ ffmpeg -i input.mov -an -vf "scale=1280:-2,fps=30" -c:v libx264 -preset veryfast
 
 `-ss 12` before `-i` starts the cut 12 s into the source.
 
-The current hero is a 3.3 s phone clip (IMG_0972) played forward then backward, so the loop has no jump. To do the same with a new clip (N = its frame count from `ffprobe -count_frames`):
+The current hero (9.4 s, 1920x1080) is 5 s of the robot clip IMG_0972, a 0.6 s fade, then three teleop clips (IMG_0993, 0994, 0997) cropped to narrow strips and placed side by side for 5 s. Rebuild it with:
 
 ```bash
-ffmpeg -i clip.mov -an -filter_complex \
-  "[0:v]scale=1920:-2,format=yuv420p,split[a][b];[b]reverse,trim=start_frame=1:end_frame=N-1,setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1:a=0" \
+P="scale=-2:1080,crop=636:1080:(iw-636)/2:0,fps=30,setsar=1,format=yuv420p"
+ffmpeg -i robot_loop.mp4 -ss 5.5 -t 5.2 -i IMG_0993.mov -ss 9.5 -t 5.2 -i IMG_0994.mov -ss 1 -t 5.2 -i IMG_0997.mov -an -filter_complex \
+  "[0:v]trim=0:5,setpts=PTS-STARTPTS,crop=1920:1080:0:108,fps=30,setsar=1,format=yuv420p,settb=AVTB[a];
+   [1:v]setpts=PTS-STARTPTS,$P,pad=642:1080:0:0:0x0d1210[p1];[2:v]setpts=PTS-STARTPTS,$P,pad=642:1080:0:0:0x0d1210[p2];
+   [3:v]setpts=PTS-STARTPTS,$P[p3];[p1][p2][p3]hstack=inputs=3,trim=0:5,setpts=PTS-STARTPTS,settb=AVTB[b];
+   [a][b]xfade=transition=fade:duration=0.6:offset=4.4,format=yuv420p" \
   -c:v libx264 -preset veryfast -crf 26 -movflags +faststart videos/hero.mp4
 ```
 

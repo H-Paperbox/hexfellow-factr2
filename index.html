@@ -163,7 +163,7 @@ h3{font-size:19px;font-weight:700;margin:0 0 10px}
     </div>
     <ol class="steps">
       <li class="step"><div class="top"><h3>Build the leader arms</h3><span class="tag done">Done</span></div><p>Two 3D-printed 7-DoF arms with Dynamixel servos, read over one USB bus, and a printed adapter that mounts their torso on a lab tripod.</p></li>
-      <li class="step"><div class="top"><h3>Teleoperate the Hexfellow</h3><span class="tag done">Done in sim</span></div><p>Map each leader joint onto the robot at 100&nbsp;Hz. Following starts only when all 14 joints match their reference pose.</p></li>
+      <li class="step"><div class="top"><h3>Teleoperate the Hexfellow</h3><span class="tag done">Done</span></div><p>Map each leader joint onto the robot at 100&nbsp;Hz, in simulation and on the real robot. Following starts only when all 14 joints match their reference pose.</p></li>
       <li class="step"><div class="top"><h3>Log NEXT training data</h3><span class="tag done">Done</span></div><p>Record joint position, velocity, motor torque and the active command at about 250&nbsp;Hz, then export to FACTR&nbsp;2's training format.</p></li>
       <li class="step"><div class="top"><h3>Validate in simulation</h3><span class="tag done">Done</span></div><p>Train NEXT on simulated free motion and score it against MuJoCo's true external torque under known pushes.</p></li>
       <li class="step"><div class="top"><h3>Compliant control</h3><span class="tag done">Done in sim</span></div><p>NEXT's estimated torque drives a Cartesian admittance controller: the arm yields to a push and recovers after release.</p></li>

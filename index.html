@@ -349,7 +349,7 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
           <li><b>Export</b><span>Resample to 100&nbsp;Hz, split episodes at gaps, drop any contact for training data, and write the factr2_next H5 layout.</span></li>
           <li><b>Train</b><span>The official factr2_next LSTM: 2 layers of 128, a 256 head, 50-step history; batch 2048, learning rate 10<sup>−3</sup>, 15 epochs.</span></li>
           <li><b>Estimate</b><span>τ<sub>ext</sub> = τ<sub>m</sub> − τ̂<sub>free</sub>, scored against ground truth in simulation.</span></li>
-          <li><b>Compliant control</b><span>A Cartesian admittance controller uses the estimated joint torques to move a compliant hand target away from the desired pose, so the arm gives way to a push and returns after release. Running in MuJoCo.</span></li>
+          <li><b>Compliant control</b><span>A Cartesian admittance controller uses the estimated joint torques to move a compliant hand target away from the desired pose, so the arm gives way to a push and returns after release. Running in MuJoCo; <a href="#results">step by step in Results</a>.</span></li>
         </ol>
       </div>
     </div>
@@ -410,6 +410,15 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
 .loop{margin-top:40px;padding:22px 24px;background:var(--accent-tint);border-radius:14px}
 .loop>p{margin:0}
 .loopvids{margin-top:20px}
+.gives{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.gives li{position:relative;margin:0;padding:14px 14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14.5px;line-height:1.5;color:#3a403d}
+.gives li b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:4px}
+.gives li:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:14px;color:var(--accent);font-weight:700;background:var(--accent-tint);line-height:1;padding:2px 0}
+@media(max-width:980px){.gives{grid-template-columns:repeat(2,minmax(0,1fr))}.gives li::after{display:none}}
+@media(max-width:600px){.gives{grid-template-columns:minmax(0,1fr)}}
+.adm{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:16px 0 0}
+.adm .f{font-weight:700;font-size:20px;white-space:nowrap}
+.adm span:not(.f){color:var(--muted);font-size:14.5px}
 .loop .missing .ph{background:repeating-linear-gradient(135deg,#fff7f2 0 12px,#fdeee5 12px 24px)}
 .pending{margin-top:28px;padding:22px 24px;border:1px dashed var(--edge);border-radius:14px}
 .pending p{margin:0}
@@ -448,7 +457,15 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
 
     <div class="loop">
       <h3>Closing the loop: compliance in simulation</h3>
-      <p>NEXT's estimated external joint torques drive a Cartesian admittance controller in MuJoCo. In both demos the arm yields when pushed and recovers when released.</p>
+      <p>NEXT's estimated external joint torques drive a Cartesian admittance controller in MuJoCo. It uses a NEXT model with only q and q̇ as inputs, one LSTM per arm; the demo refuses models that take the tracking error, for the reason shown above. In both demos the arm yields when pushed and recovers when released. What happens, step by step:</p>
+      <ol class="gives">
+        <li><b>At rest</b>The hand target sits at its goal. During the first 3&nbsp;s, with nothing touching the arm, each joint's leftover estimate is frozen as a bias and subtracted from then on. A gate keeps the controller input at exactly zero until a real push appears.</li>
+        <li><b>A push</b>The motors work harder, so measured torque rises, while NEXT's free-motion prediction from q and q̇ does not. The difference is the external torque. The gate opens when its filtered size passes 1.0&nbsp;Nm.</li>
+        <li><b>How far to give</b>Through the arm's Jacobian, the joint torques become an equivalent force and moment at the hand. The admittance law turns that into an offset of the hand target: F/K once settled, at most 10&nbsp;cm and 0.2&nbsp;m/s.</li>
+        <li><b>The arm yields</b>Inverse kinematics and the existing position servo follow the shifted target, so the arm moves with the push instead of fighting it.</li>
+        <li><b>Release</b>The estimate drops and the gate closes below 0.6&nbsp;Nm. The virtual spring pulls the offset back to zero, critically damped, so the hand returns to its goal, or to the moving goal on the line, without overshoot.</li>
+      </ol>
+      <div class="adm"><span class="f">M&#8202;δẍ + D&#8202;δẋ + K&#8202;δx = F̂<sub>ext</sub></span><span>δx: offset of the hand target from its goal (position and orientation); F̂<sub>ext</sub>: equivalent hand wrench from NEXT. Translation: M = 1.5&nbsp;kg, K = 100&nbsp;N/m, D = 2√(MK) ≈ 24.5&nbsp;N·s/m; rotation: 0.12&nbsp;kg·m², 8&nbsp;N·m/rad. Updated at 100&nbsp;Hz.</span></div>
       <div class="vids loopvids">
         <figure class="clip">
           <div class="media ui"><video muted loop playsinline controls preload="metadata"><source src="videos/compliance_trajectory.mp4" type="video/mp4"></video><div class="ph"><b>Compliance while tracking a line</b>add videos/compliance_trajectory.mp4</div></div>

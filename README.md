@@ -26,11 +26,11 @@ A missing file shows a striped placeholder with its file name, so the page alway
 |---|---|---|
 | `videos/hero.mp4` | Full-screen background on open | added: robot clip, then three teleop clips side by side, 9.4 s |
 | `videos/push_truth_vs_est.mp4` | Videos, row 1 left: NEXT estimate vs. ground truth (sim) | added |
-| `videos/next_real_free.mp4` | Videos, row 1 right: NEXT on the real Hexfellow, free motion | 4:3 works best |
+| `videos/next_real_free.mp4` | Videos, row 1 right: free-motion data collection on the real Hexfellow | added |
 | `videos/leader_to_sim.mp4` | Videos, row 2 left: leader-arm teleop in simulation | added |
 | `videos/teleop_real.mp4` | Videos, row 2 right: leader-arm teleop on the real Hexfellow | added |
 | `videos/force_feedback_real.mp4` | Videos, row 3 left: teleop with force feedback to the leader arm | 4:3 works best |
-| `videos/compliance_real.mp4` | Videos, row 3 right: compliant control on the real Hexfellow | 4:3 works best |
+| `videos/compliance_real.mp4` | Videos, row 3 right: compliant control on the real Hexfellow | added |
 | `videos/compliance_trajectory.mp4` | Results, Closing the loop: tracking a line | added |
 | `videos/compliance_fixed_goal.mp4` | Results, Closing the loop: holding a fixed goal | screen recording, any aspect (letterboxed) |
 | (link) | Tripod mount | linked to Reno's repo, branch Add-tripod-mount: https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design/tree/Add-tripod-mount/Tripod_mount |

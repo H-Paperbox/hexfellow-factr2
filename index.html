@@ -417,7 +417,15 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
 .metrics tr.grp td{color:var(--muted);font-size:13px;font-weight:600;padding-top:14px;text-align:left}
 .metrics td.best{font-weight:800}
 .tablebox{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.notes{margin-top:32px}
+.notes{margin-top:28px}
+.notes summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:12px;font-weight:700;font-size:17px;color:var(--ink);padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.notes summary::-webkit-details-marker{display:none}
+.notes summary::before{content:"▸";color:var(--accent);transition:transform .2s}
+.notes[open] summary::before{transform:rotate(90deg)}
+.notes summary span{font-weight:400;font-size:14px;color:var(--muted)}
+.notes[open] summary span{visibility:hidden}
+.notes summary:hover,.notes summary:focus-visible{border-color:var(--accent);outline:none}
+.notes .tablebox{margin-top:10px}
 .pushrow{margin-top:40px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:36px;align-items:center}
 .pushrow p{margin:0}
 @media(max-width:820px){.pushrow{grid-template-columns:minmax(0,1fr)}}
@@ -443,6 +451,11 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
 .rblock>.muted{margin:0 0 16px}
 .rblock .tag{margin-left:6px;vertical-align:2px}
 .rblock .loop{margin-top:24px}
+.mx{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 0 18px}
+.mx .f{font-weight:700;font-size:24px;white-space:nowrap}
+.mx span:not(.f){color:var(--muted);font-size:14.5px}
+.mcard b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:var(--accent-ink)}
+.rcard .m{font-size:20px;font-weight:700;color:var(--ink);margin:2px 0 8px;white-space:nowrap}
 .real>.muted{margin:0 0 16px}
 .realgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .rcard{padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
@@ -484,11 +497,11 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
 
     <div class="rblock">
       <h3><span class="n">2</span>Models: which inputs?</h3>
-      <p class="muted">One LSTM per arm predicts the torque that free motion needs; what is left over is the external torque. The variants differ only in their inputs.</p>
+      <div class="mx"><span class="f">τ<sub>ext</sub> ≈ τ<sub>m</sub> − f<sub>θ</sub>(x<sub>t−H:t</sub>)</span><span>f<sub>θ</sub>: one LSTM per arm, trained on contact-free motion only; H = 0.5&nbsp;s of history</span></div>
       <div class="realgrid">
-        <div class="rcard"><b>qv: q, q̇</b><p>Joint angle and velocity only, the plain choice.</p></div>
-        <div class="rcard"><b>qv_te: + tracking error</b><p>Adds q&nbsp;−&nbsp;q<sub>cmd</sub>, as in the official model. In position mode the motor torque is mostly stiffness × tracking error, so this input fits free motion best.</p></div>
-        <div class="rcard"><b>qv_dir: + last motion direction</b><p>Adds the sign of each joint's last motion, so the model can tell which side of its static-friction band a joint stopped on.</p></div>
+        <div class="rcard mcard"><b>qv</b><p class="m">x = [q, q̇]</p><p>The plain choice.</p></div>
+        <div class="rcard mcard"><b>qv_te</b><p class="m">x = [q, q̇, q − q<sub>cmd</sub>]</p><p>As in the official model. In position mode, τ<sub>m</sub> ≈ K<sub>p</sub>(q<sub>cmd</sub> − q).</p></div>
+        <div class="rcard mcard"><b>qv_dir</b><p class="m">x = [q, q̇, sgn(Δq<sub>last</sub>)]</p><p>Which side of its friction band each joint stopped on.</p></div>
       </div>
     </div>
 
@@ -509,10 +522,10 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
       </div>
     </div>
 
-    <div class="notes">
-      <h3>All metrics</h3>
+    <details class="notes">
+      <summary>All metrics<span>J1–J4, both models · click to show</span></summary>
       <div class="scroll tablebox"><table class="metrics" id="metrics"><thead><tr><th>Metric</th><th>J1</th><th>J2</th><th>J3</th><th>J4</th></tr></thead><tbody></tbody></table></div>
-    </div>
+    </details>
     </div>
 
     <div class="rblock" id="real">
@@ -551,7 +564,7 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
     <div class="rblock" id="uses">
       <h3><span class="n">6</span>Using the estimate</h3>
       <div class="realgrid">
-        <div class="rcard" id="compliance-real"><b>Compliant control on the robot</b><p>The Cartesian version stopped in every session of Dec 7–8: its IK solver assumed the simulated servo. Each joint now follows m&#8202;ë + d&#8202;ė + k&#8202;e = τ̂ beyond a deadband, sent as a position reference; k = 30/30/20/20/3/3/3&nbsp;Nm/rad, deadband 3/3/1.5/1.5/0.3/0.3/0.3&nbsp;Nm. Held by a hand, the arm first shook at 1.2–1.5&nbsp;Hz; a damper four times stronger on a pushed joint stopped it. Dec 9, right arm, 39 pushes: median travel 0.17–0.18&nbsp;rad, back within 10% in 0.6–0.8&nbsp;s, resting within 1–5&nbsp;mrad of its pose.</p></div>
+        <div class="rcard" id="compliance-real"><b>Compliant control on the robot</b><p class="m">m&#8201;ë + d&#8201;ė + k&#8201;e = τ<sub>ext</sub></p><p>Each joint acts as a spring around its goal angle, beyond a deadband, sent as a position reference. Over 39 pushes it came back within 10% in 0.6–0.8&nbsp;s.</p></div>
         <div class="rcard"><b>Reach, get pulled away, come back <span class="tag now">In progress</span></b><p>The arm reaches for an object; a person pulls the hand off its path. NEXT feels the pull and the arm gives way; once released, the spring term brings it back and the reach finishes.</p></div>
         <div class="rcard"><b>Force feedback to the leader</b><p>The same estimate, scaled by 0.1 and capped per joint, drives the leader arm's servos in current mode, so the operator feels when the robot is pushed. See the <a href="#videos">force-feedback video</a>.</p></div>
       </div>

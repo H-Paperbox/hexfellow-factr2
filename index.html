@@ -128,7 +128,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
   <div class="abstract">
     <p class="label">Abstract</p>
     <p>Force feedback and compliant control both need to know when, and how hard, a robot is touching the world. Most low-cost arms have no joint torque sensors, and the torque their motors report is dominated by gravity, friction and inertia. FACTR&nbsp;2 (CoRL 2026) showed that a small LSTM trained on about ten minutes of contact-free motion, <b>Neural External Torque Estimation (NEXT)</b>, can predict the torque an arm needs when nothing touches it; subtracting that prediction from the measured motor torque leaves the external torque.</p>
-    <p>We reproduce NEXT on the <b>Hexfellow Maver X4</b>, a mobile manipulator with two 7-DoF arms. We built two Dynamixel leader arms for teleoperation, mapped both onto the robot's control stack at 100&nbsp;Hz, added torque logging and export in the official NEXT data format, and verified the whole pipeline in MuJoCo against ground-truth contact torque before touching hardware. Trained on 8.5 minutes of simulated free motion, NEXT recovered 96–103% of 1–5.5&nbsp;Nm pushes on the first four joints when given joint position and velocity. Adding the position error q<sub>cmd</sub>&nbsp;−&nbsp;q as an input, as in the official model, made it under-report pushes by 31–49%. On ten free-motion recordings from the real robot, the same input lesson holds: the position error cuts the free-motion error from 0.82 to 0.13&nbsp;Nm, mostly by learning the firmware's control law, and hides most of a contact. Closing the loop, NEXT's estimates drive a Cartesian admittance controller in MuJoCo and a joint-space admittance controller on the real Hexfellow, with a model trained on hardware data: the arm yields to a push and returns once released. A known-weight test on the real robot then measured the input choice against hanging loads: the tracking-error model reports only 13–25% of the weight, q and q̇ alone are right on average but fooled by static friction, and adding each joint's last motion direction follows the true torque within 0.90&nbsp;Nm RMS.</p>
+    <p>We reproduce NEXT on the <b>Hexfellow Maver X4</b>, a mobile manipulator with two 7-DoF arms. We built two Dynamixel leader arms for teleoperation, mapped both onto the robot's control stack at 100&nbsp;Hz, added torque logging and export in the official NEXT data format, and verified the whole pipeline in MuJoCo against ground-truth contact torque before touching hardware. Trained on 8.5 minutes of simulated free motion, NEXT recovered 96–103% of 1–5.5&nbsp;Nm pushes on the first four joints when given joint position and velocity. Adding the position error q<sub>cmd</sub>&nbsp;−&nbsp;q as an input, as in the official model, made it under-report pushes by 31–49%. On ten free-motion recordings from the real robot, the same input lesson holds: the position error cuts the free-motion error from 0.82 to 0.13&nbsp;Nm, mostly by learning the firmware's control law, and hides most of a contact. Closing the loop, NEXT's estimates drive a Cartesian admittance controller in MuJoCo and a joint-space admittance controller on the real Hexfellow, with a model trained on hardware data: the arm yields to a push and returns once released. The same estimate, sent back to the leader arms, lets the operator feel the push. A known-weight test on the real robot then measured the input choice against hanging loads: the tracking-error model reports only 13–25% of the weight, q and q̇ alone are right on average but fooled by static friction, and adding each joint's last motion direction follows the true torque within 0.90&nbsp;Nm RMS.</p>
   </div>
 </section>
 
@@ -159,7 +159,7 @@ h3{font-size:19px;font-weight:700;margin:0 0 10px}
     </div>
     <div class="intro-p">
       <p>A motor's torque reading mixes contact with everything else the arm is doing: holding itself up, fighting gearbox friction, accelerating its links. NEXT learns that contact-free part from a few minutes of free motion, so whatever it cannot explain at run time is contact. With that signal the robot can yield when a person pushes it, the operator can feel contact through the leader arm, and demonstrations can be split into free-space and contact phases for force-aware policy learning.</p>
-      <p>Getting there on the Hexfellow took seven pieces of work:</p>
+      <p>Getting there on the Hexfellow took these pieces of work:</p>
     </div>
     <ol class="steps">
       <li class="step"><div class="top"><h3>Build the leader arms</h3><span class="tag done">Done</span></div><p>Two 3D-printed 7-DoF arms with Dynamixel servos, read over one USB bus, and a printed adapter that mounts their torso on a lab tripod.</p></li>
@@ -168,7 +168,9 @@ h3{font-size:19px;font-weight:700;margin:0 0 10px}
       <li class="step"><div class="top"><h3>Validate in simulation</h3><span class="tag done">Done</span></div><p>Train NEXT on simulated free motion and score it against MuJoCo's true external torque under known pushes.</p></li>
       <li class="step"><div class="top"><h3>Move to the real robot</h3><span class="tag done">Done</span></div><p>Record ten free-motion episodes on the Hexfellow and train NEXT on them, one LSTM per arm with q and q̇ as inputs.</p></li>
       <li class="step"><div class="top"><h3>Compliant control</h3><span class="tag done">Done</span></div><p>NEXT's estimated torque drives admittance control: at the hand in simulation, joint by joint on the real robot. The arm yields to a push and returns after release.</p></li>
+      <li class="step"><div class="top"><h3>Force feedback to the leader</h3><span class="tag done">Done</span></div><p>Send NEXT's estimated torque, scaled down and capped, to the leader arm's servos, so the operator feels when the robot is pushed.</p></li>
       <li class="step"><div class="top"><h3>Test with known weights</h3><span class="tag done">Done</span></div><p>Hang known masses on the real arm and score each input variant against the torque from the arm's Jacobian.</p></li>
+      <li class="step"><div class="top"><h3>Collect data by teleoperation</h3><span class="tag now">In progress</span></div><p>Drive the real Hexfellow with the leader arms to record data, the way FACTR&nbsp;2 does, rather than only replaying scripted trajectories.</p></li>
     </ol>
   </div>
 </section>
@@ -194,7 +196,7 @@ figcaption strong{color:var(--ink);display:block;font-size:16px}
   <div class="wrap">
     <div class="head">
       <h2>In simulation, then on the real <span class="t">Hexfellow</span></h2>
-      <p>First two rows: simulation on the left, the real robot on the right. Top row: NEXT, scored against ground truth in simulation and collecting its training data on the robot. Second row: leader-arm teleoperation. Last row: force feedback and compliant control on the real Hexfellow. Clips loop; use the controls to pause.</p>
+      <p>First two rows: simulation on the left, the real robot on the right. Top row: NEXT, scored against ground truth in simulation and collecting its training data on the robot. Second row: leader-arm teleoperation. Last row: compliant control and force feedback on the real Hexfellow. Clips loop; use the controls to pause.</p>
     </div>
     <div class="vids">
       <figure class="clip">
@@ -214,12 +216,12 @@ figcaption strong{color:var(--ink);display:block;font-size:16px}
         <figcaption><span class="where real">Real robot</span><strong>Leader-arm teleoperation on the real Hexfellow</strong>Both leader arms on the tripod drive the real Hexfellow's arms joint for joint, in the SDK's position mode at about 100&nbsp;Hz.</figcaption>
       </figure>
       <figure class="clip">
-        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/force_feedback_real.mp4" type="video/mp4"></video><div class="ph"><b>Feeling contact through the leader arm</b>add videos/force_feedback_real.mp4</div></div>
-        <figcaption><span class="where real">Real robot</span><strong>Feeling contact through the leader arm</strong>Teleoperating the Hexfellow with the leader arms: when the robot meets an external force, the operator feels it in the leader arm.</figcaption>
-      </figure>
-      <figure class="clip">
         <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/compliance_real.mp4" type="video/mp4"></video><div class="ph"><b>Compliant control on the real Hexfellow</b>add videos/compliance_real.mp4</div></div>
         <figcaption><span class="where real">Real robot</span><strong>Compliant control on the real Hexfellow</strong>Joint-space admittance driven by NEXT trained on hardware data. Pushed or pulled by hand, each arm gives way, then returns to its pose once released; pushing one arm does not move the other.</figcaption>
+      </figure>
+      <figure class="clip">
+        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/force_feedback_real.mp4" type="video/mp4"></video><div class="ph"><b>Feeling contact through the leader arm</b>add videos/force_feedback_real.mp4</div></div>
+        <figcaption><span class="where real">Real robot</span><strong>Feeling contact through the leader arm</strong>One person teleoperates the Hexfellow with the leader arms while another pushes the robot's arm. NEXT's estimated external torque, scaled by 0.1 and capped per joint, drives the leader servos in current mode, so the operator feels the push.</figcaption>
       </figure>
     </div>
   </div>
@@ -561,7 +563,8 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
           <li>Fast shoves end a session on purpose: the position session's safety limits stop it when a hand moves a joint faster than about 0.6&nbsp;rad/s.</li>
           <li>In simulation: one training run per variant, left arm only, 8.5 minutes of data and 14 evaluation pushes.</li>
           <li>The grip triggers are not read yet, so the grippers cannot be teleoperated.</li>
-          <li>Next: debounce the direction input and retrain qv_dir, use it live in the compliance controller, send the estimate back to the leader arms as force feedback, and repeat the weight test at more poses and on the right arm.</li>
+          <li>In progress: collecting data on the real robot by leader-arm teleoperation, as in FACTR&nbsp;2.</li>
+          <li>Next: debounce the direction input and retrain qv_dir, use it live in the compliance controller and the force feedback, add gravity compensation to the leader arms so the feedback is easier to feel, and repeat the weight test at more poses and on the right arm.</li>
         </ul>
       </div>
     </div>

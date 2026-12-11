@@ -24,7 +24,7 @@ A missing file shows a striped placeholder with its file name, so the page alway
 
 | File | What | Notes |
 |---|---|---|
-| `videos/hero.mp4` | Full-screen background on open | added: robot clip, then three teleop clips side by side, 9.4 s |
+| `videos/hero.mp4` | Full-screen background on open | added: robot clip played forward then backward, then three teleop clips side by side, 13.1 s |
 | `videos/push_truth_vs_est.mp4` | Videos, row 1 left: NEXT estimate vs. ground truth (sim) | added |
 | `videos/next_real_free.mp4` | Videos, row 1 right: free-motion data collection on the real Hexfellow | added |
 | `videos/leader_to_sim.mp4` | Videos, row 2 left: leader-arm teleop in simulation | added |
@@ -53,16 +53,17 @@ ffmpeg -i input.mov -an -vf "scale=1280:-2,fps=30" -c:v libx264 -preset veryfast
 
 `-ss 12` before `-i` starts the cut 12 s into the source.
 
-The current hero (9.4 s, 1920x1080) is 5 s of the robot clip IMG_0972, a 0.6 s fade, then three teleop clips (IMG_0993, 0994, 0997) cropped to narrow strips and placed side by side for 5 s. Rebuild it with:
+The current hero (13.1 s, 1920x1080) is the robot clip IMG_1074 at 1.25× speed, played forward then backward (8.7 s), a 0.6 s fade, then three teleop clips (IMG_0993, 0994, 0997) cropped to narrow strips and placed side by side for 5 s. Rebuild it with:
 
 ```bash
 P="scale=-2:1080,crop=636:1080:(iw-636)/2:0,fps=30,setsar=1,format=yuv420p"
-ffmpeg -i robot_loop.mp4 -ss 5.5 -t 5.2 -i IMG_0993.mov -ss 9.5 -t 5.2 -i IMG_0994.mov -ss 1 -t 5.2 -i IMG_0997.mov -an -filter_complex \
-  "[0:v]trim=0:5,setpts=PTS-STARTPTS,crop=1920:1080:0:108,fps=30,setsar=1,format=yuv420p,settb=AVTB[a];
+ffmpeg -i IMG_1074.mov -ss 5.5 -t 5.2 -i IMG_0993.mov -ss 9.5 -t 5.2 -i IMG_0994.mov -ss 1 -t 5.2 -i IMG_0997.mov -an -filter_complex \
+  "[0:v]setpts=(PTS-STARTPTS)/1.25,scale=1920:1440:in_range=pc:out_range=tv,crop=1920:1080:0:60,fps=30,setsar=1,format=yuv420p,split[f0][f1];
+   [f1]reverse,trim=start_frame=1,setpts=PTS-STARTPTS[r];[f0][r]concat=n=2:v=1:a=0,settb=AVTB[a];
    [1:v]setpts=PTS-STARTPTS,$P,pad=642:1080:0:0:0x0d1210[p1];[2:v]setpts=PTS-STARTPTS,$P,pad=642:1080:0:0:0x0d1210[p2];
    [3:v]setpts=PTS-STARTPTS,$P[p3];[p1][p2][p3]hstack=inputs=3,trim=0:5,setpts=PTS-STARTPTS,settb=AVTB[b];
-   [a][b]xfade=transition=fade:duration=0.6:offset=4.4,format=yuv420p" \
-  -c:v libx264 -preset veryfast -crf 26 -movflags +faststart videos/hero.mp4
+   [a][b]xfade=transition=fade:duration=0.6:offset=8.1,format=yuv420p[out]" \
+  -map "[out]" -c:v libx264 -preset veryfast -crf 26 -movflags +faststart videos/hero.mp4
 ```
 
 Also refresh `images/hero_poster.jpg` (shown until the video starts): `ffmpeg -i clip.mov -frames:v 1 -vf scale=1600:-2 -q:v 4 images/hero_poster.jpg`.

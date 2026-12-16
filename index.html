@@ -180,6 +180,8 @@ h3{font-size:19px;font-weight:700;margin:0 0 10px}
 .vids.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 @media(max-width:1000px){.vids.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.vids.three{grid-template-columns:minmax(0,1fr)}}
+.vids.pair{grid-template-columns:repeat(2,minmax(0,420px));justify-content:center;gap:22px;margin-top:36px}
+@media(max-width:900px){.vids.pair{grid-template-columns:minmax(0,1fr)}}
 figure{margin:0}
 .media{position:relative;aspect-ratio:4/3;background:#0d1210;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
 .media video,.media img{width:100%;height:100%;object-fit:cover}
@@ -199,7 +201,7 @@ figcaption strong{color:var(--ink);display:block;font-size:16px}
   <div class="wrap">
     <div class="head">
       <h2>In simulation, then on the real <span class="t">Hexfellow</span></h2>
-      <p>Top row: leader-arm teleoperation in simulation and on the real robot, then collecting NEXT's free-motion data on the robot. Bottom row: NEXT's estimate against ground truth in simulation, then compliant control and force feedback on the real Hexfellow. Clips loop; use the controls to pause.</p>
+      <p>Top row: leader-arm teleoperation in simulation and on the real robot, then collecting NEXT's free-motion data on the robot. Second row: NEXT's estimate against ground truth in simulation, then compliant control and force feedback on the real Hexfellow. Last row: reaching for an object while being pushed away, in simulation and on the real robot. Clips loop; use the controls to pause.</p>
     </div>
     <div class="vids three">
       <figure class="clip">
@@ -225,6 +227,16 @@ figcaption strong{color:var(--ink);display:block;font-size:16px}
       <figure class="clip">
         <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/force_feedback_real.mp4" type="video/mp4"></video><div class="ph"><b>Feeling contact through the leader arm</b>add videos/force_feedback_real.mp4</div></div>
         <figcaption><span class="where real">Real robot</span><strong>Feeling contact through the leader arm</strong>One person teleoperates the Hexfellow with the leader arms while another pushes the robot's arm. NEXT's estimated external torque, scaled by 0.1 and capped per joint, drives the leader servos in current mode, so the operator feels the push.</figcaption>
+      </figure>
+    </div>
+    <div class="vids pair">
+      <figure class="clip">
+        <div class="media ui"><video muted loop playsinline controls preload="metadata"><source src="videos/reach_pull_sim.mp4" type="video/mp4"></video><div class="ph"><b>Reach, pulled away, come back (simulation)</b>add videos/reach_pull_sim.mp4</div></div>
+        <figcaption><span class="where">Simulation</span><strong>Reach, get pushed away, come back</strong>The robot drives to the table and reaches for a bottle. Pushed off its path, the arm yields under admittance control, then comes back, grasps the bottle and lifts it.</figcaption>
+      </figure>
+      <figure class="clip">
+        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/reach_pull_real.mp4" type="video/mp4"></video><div class="ph"><b>Reach, pulled away, come back (real robot)</b>add videos/reach_pull_real.mp4</div></div>
+        <figcaption><span class="where real">Real robot</span><strong>Reach, get pushed away, come back</strong>The same task on the real Hexfellow: a person pushes the hand away mid-reach, the arm yields, then comes back to finish the reach.</figcaption>
       </figure>
     </div>
   </div>

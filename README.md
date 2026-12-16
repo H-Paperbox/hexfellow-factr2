@@ -9,6 +9,7 @@ Live site, once GitHub Pages is on: https://h-paperbox.github.io/hexfellow-factr
 ```
 index.html                 the whole page (HTML, CSS and JS in one file)
 images/                    photos and figures
+slides/                    final presentation (PDF and PPTX)
 videos/                    hero and result videos (.mp4)
 files/                     downloads, e.g. the tripod adapter STL
 .nojekyll                  tells GitHub Pages to serve the files as they are

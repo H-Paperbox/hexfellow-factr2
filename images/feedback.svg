@@ -1,6 +1,6 @@
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 514" width="1000" height="514" role="img" aria-labelledby="name desc">
 <title id="name">Leader force feedback</title>
-<desc id="desc">The operator moves the leader and its measured angles set position references for Hexfellow. A push on the robot changes measured joint signals. Estimator 05 produces external torque. A speed-dependent deadband, low-pass filter, gain and limits produce leader torque. The driver converts it to servo current, so the operator feels contact.</desc>
+<desc id="desc">The operator moves the leader and its measured angles set position references for Hexfellow. A push on the robot changes measured joint signals. Estimator 06 produces external torque. A speed-dependent deadband, low-pass filter, gain and limits produce leader torque. The driver converts it to servo current, so the operator feels contact.</desc>
 <defs>
   <style>
     text {font-family: "Helvetica Neue", Arial, sans-serif; fill:#1c2525; text-anchor:middle}
@@ -47,7 +47,7 @@
 <!-- Figure title and signal key -->
 <g>
   <rect x="28" y="24" width="46" height="35" rx="6" fill="#c94008"/>
-  <text x="51" y="48" class="tag white">06</text>
+  <text x="51" y="48" class="tag white">07</text>
   <text x="90" y="51" class="title left">Leader force feedback</text>
   <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M576 42h34"/>
   <text x="622" y="49" class="small teal left">Joint data</text>
@@ -95,7 +95,7 @@
     <use xlink:href="#q-dot" transform="translate(-6.75 0) scale(.9)"/>
   </g>
   <rect class="estimate" x="782" y="358" width="190" height="84" rx="10"/>
-  <text x="877" y="394" class="tag orange">05 · NEXT</text>
+  <text x="877" y="394" class="tag orange">06 · NEXT</text>
   <text x="877" y="421" class="label orange">Estimator</text>
 </g>
 <!-- Contact returns through the leader servos -->

@@ -21,7 +21,7 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 
 ## Page structure
 
-The introduction (`#intro`) links to the estimator and its two applications. Seven topics follow the experiments across Design (`#design`, 01–02), Implementation (`#implementation`, 03–04) and Results (`#results`, 05–07). Each control diagram appears next to its hardware test. The final sections are Conclusion (`#conclusion`), Team (`#team`) and Materials (`#materials`). Existing topic anchors work in `index.html`.
+The introduction (`#intro`) links to the estimator and its two applications. Eight topics follow the experiments across Design (`#design`, 01–02), Implementation (`#implementation`, 03–04) and Results (`#results`, 05–08). Model Evaluation (`#model-evaluation`) opens Results with the model inputs, simulation and hardware comparisons, and choice of model for live control. Each control diagram appears next to its hardware test. The final sections are Conclusion (`#conclusion`), Team (`#team`) and Materials (`#materials`). Existing topic anchors work in `index.html`.
 
 ### Control diagrams
 
@@ -29,11 +29,11 @@ Each diagram is an editable, standalone SVG. Select a figure on the page to zoom
 
 | Section | File | Signal path |
 |---|---|---|
-| 05 · External torque estimator | [estimator.svg](images/estimator.svg) | Motor torque minus predicted free torque gives the residual. The external torque on the robot is the startup bias minus that residual. |
-| 06 · Force feedback | [feedback.svg](images/feedback.svg) | The leader sends position commands to the robot. Its servos return the scaled and limited torque from 05 to the operator. |
-| 07 · Admittance control | [compliance.svg](images/compliance.svg) | The fixed-goal view shows the joint model. The bottle reach shows one admittance block with a separate pause and resume signal to the planner. |
+| 06 · External torque estimator | [estimator.svg](images/estimator.svg) | Motor torque minus predicted free torque gives the residual. The external torque on the robot is the startup bias minus that residual. |
+| 07 · Force feedback | [feedback.svg](images/feedback.svg) | The leader sends position commands to the robot. Its servos return the scaled and limited torque from 06 to the operator. |
+| 08 · Admittance control | [compliance.svg](images/compliance.svg) | The fixed-goal view shows the joint model. The bottle reach shows one admittance block with a separate pause and resume signal to the planner. |
 
-Teal arrows carry joint measurements. Orange arrows carry the same estimated external joint torque from 05 into either application. Dashed arrows mark startup sampling or control of path progress.
+Teal arrows carry joint measurements. Orange arrows carry the same estimated external joint torque from 06 into either application. Dashed arrows mark startup sampling or control of path progress.
 
 ## Media by section
 
@@ -46,7 +46,8 @@ Teal arrows carry joint measurements. Orange arrows carry the same estimated ext
 | Implementation · 3D printing | `images/leader_arms_tripod.jpg`, `images/leader_left_reference.jpg` |
 | Implementation · Control panel | Five zoomable screenshots in the panel gallery. `images/panel_connection.webp`, `images/panel_trajectory.webp`, `images/panel_teleop.webp`, `images/panel_compliance.webp`, `images/panel_grasp.webp` |
 | Implementation · Teleoperation and training | `videos/teleop_real.mp4`, `videos/next_real_free.mp4` |
-| Results · External torque | `videos/teleop_in_contact.mp4` (pushing a box) and `videos/next_monitor_push.mp4` (stationary sensing) each pair camera footage with a synchronized torque plot. `images/weight_truth_vs_estimate.png` compares known loads. |
+| Results · Model Evaluation | The joint gain chart and metrics use data in `index.html`. `images/weight_truth_vs_estimate.png` compares known loads. |
+| Results · External torque | `videos/teleop_in_contact.mp4` (pushing a box) and `videos/next_monitor_push.mp4` (stationary sensing) each pair camera footage with a synchronized torque plot. |
 | Results · Force feedback | `videos/force_feedback_real.mp4` |
 | Results · Admittance | `videos/compliance_real.mp4`, `videos/reach_pull_sim.mp4`, `videos/reach_pull_real.mp4` |
 | Results · Compliant controller | `videos/compliance_trajectory.mp4` in the expandable simulation notes |

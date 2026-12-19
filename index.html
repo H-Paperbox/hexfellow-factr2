@@ -227,7 +227,7 @@ figure{margin:0}
 .chapter-index h2{font-size:clamp(29px,2.5vw,35px);letter-spacing:-.04em}
 .chapter-index h2::before{content:"";display:block;width:36px;height:4px;background:var(--accent);margin-bottom:15px}
 .chapter-index p{margin:12px 0 0;color:var(--muted);font-size:16px;line-height:1.45;text-wrap:pretty}
-/* The diagrams and the chapter indexes share the same seven-step sequence. */
+/* The diagrams and the chapter indexes share the same topic numbers. */
 #implementation{--first-topic:2;background:var(--band)}
 #results{--first-topic:4}
 .chapter-index ol,.topics{counter-reset:topic var(--first-topic,0)}
@@ -238,6 +238,14 @@ figure{margin:0}
 .chapter-index li:has([aria-current])>a,.chapter-index a:hover,.chapter-index [aria-current],.topic>h3::before{color:var(--accent-ink)}
 .subtopics{margin:-6px 0 10px 28px}
 .subtopics a{font-size:14px;font-weight:400;padding-block:5px}
+@media(min-width:961px) and (max-height:690px){
+  #results .chapter-index{top:70px}
+  #results .chapter-index p{margin-top:8px}
+  #results .chapter-index ol{margin-top:12px}
+  #results .chapter-index li>a{padding-block:7px}
+  #results .subtopics{margin-bottom:7px}
+  #results .subtopics a{padding-block:2px}
+}
 .topic{counter-increment:topic;scroll-margin-top:24px}
 .topic+.topic{margin-top:clamp(40px,5vw,68px);padding-top:clamp(34px,4vw,54px);border-top:1px solid var(--line)}
 .topic>h3{text-wrap:balance;display:flex;align-items:baseline;gap:14px;margin:0 0 19px;font-size:clamp(24px,2.3vw,31px);letter-spacing:-.025em}
@@ -381,7 +389,6 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
           <li>
             <a href="#simulation">MuJoCo validation</a>
             <div class="subtopics">
-              <a href="#sim-findings">Model comparison</a>
               <a href="#trade-offs">Design trade-offs</a>
             </div>
           </li>
@@ -392,19 +399,11 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
       <article class="topic" id="model">
         <h3>Predicting free-motion torque with NEXT</h3>
         <p>Even when nothing touches the arm, the motors work against gravity, inertia and friction. We trained a separate recurrent neural network (LSTM) for each arm to predict that free-motion torque at all seven joints.</p>
-        <p>Each prediction uses 50 samples from the last half second. We compared three ways to describe that history.</p>
-        <table class="comparison">
-          <thead><tr><th scope="col">Model</th><th scope="col">Inputs</th><th scope="col">What we tested</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">qv</th><td>Position q and velocity <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg></td><td>Can motion alone predict the motor torque? We used this model for live feedback and compliance.</td></tr>
-            <tr><th scope="row">qv_te</th><td>q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> and tracking error q<sub>cmd</sub> − q</td><td>Does the difference between commanded and measured position help, or does it hide contact?</td></tr>
-            <tr><th scope="row">qv_dir</th><td>q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> and last motion direction</td><td>Can the direction each joint moved before stopping help explain static friction?</td></tr>
-          </tbody>
-        </table>
+        <p>Every 10&nbsp;ms, the network looks back over 50 samples of joint motion. That half second of history helps it account for how the arm arrived at its current pose. We varied the <a href="#model-evaluation">input signals</a> while keeping the network architecture fixed.</p>
         <details class="notes">
           <summary>Training data and network architecture</summary>
-          <p>We trained on contact-free sequences at 100&nbsp;Hz. The network has two LSTM layers with 128 hidden units each and a 256-unit prediction head. We trained the hardware models with AdamW at a learning rate of 10<sup>−3</sup>.</p>
-          <p>We used separate datasets for the <a href="#simulation">simulation check</a>, the <a href="#data">initial hardware models</a> and the <a href="#weight">known-weight comparison</a>. The last experiment used the same 42 training and 18 validation recordings for each model.</p>
+          <p>We trained on contact-free sequences. The network has two LSTM layers with 128 hidden units each and a 256-unit prediction head. We trained the hardware models with AdamW at a learning rate of 10<sup>−3</sup>.</p>
+          <p>We used separate datasets for the <a href="#simulation">simulation check</a>, the <a href="#data">initial hardware models</a> and the <a href="#weight">known-weight comparison</a>. For the weight study, we used the same 42 training and 18 validation recordings for each model.</p>
         </details>
       </article>
 
@@ -414,7 +413,7 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
         <ul class="checks">
           <li><b>Check the joint mapping.</b> We moved the two <a href="#leader">leader arms</a> and verified that the simulated arms followed, including the mirrored joint directions on the right.</li>
           <li><b>Record free motion.</b> We swept individual joints and then moved them together at different speeds. We checked clearance around the torso to keep collisions out of the 512&nbsp;s training set.</li>
-          <li><b>Test with contact.</b> During a separate 155&nbsp;s run, we applied 14 pushes of 6–18&nbsp;N while the arm moved or held still. We kept the simulator’s contact torque for scoring.</li>
+          <li><b>Test with contact.</b> During a separate 155&nbsp;s run, we applied 14 pushes of 6–18&nbsp;N while the arm moved or held still. We used the simulator’s contact torque as the reference for the <a href="#sim-findings">push comparison</a>.</li>
         </ul>
         <div class="pair">
           <figure class="clip">
@@ -426,19 +425,6 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
             <figcaption><b>Simulated pushes.</b> The left plot shows ground truth and the right plot shows NEXT’s estimate. Blue and orange identify the two arms.</figcaption>
           </figure>
         </div>
-        <h4 id="sim-findings">How the choice of inputs affected contact sensing</h4>
-        <p>On the left arm, the model using position and velocity recovered 96–103% of each push. Adding tracking error reduced that to 51–69%. J5–J7 saw less than 0.1&nbsp;N·m, so we scored J1–J4.</p>
-        <details class="notes">
-          <summary>Torque estimates by joint and model</summary>
-          <div class="chart">
-            <h4>Fraction of applied torque recovered by joint</h4>
-            <div class="legend"><span><i style="background:var(--accent)"></i>Inputs q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg></span><span><i style="background:var(--gray)"></i>Inputs q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg>, q<sub>cmd</sub>−q</span><span>The dashed line marks the full push</span></div>
-            <div id="gainChart"></div>
-            <div class="scale"><i></i><div id="gainScale"></div></div>
-          </div>
-          <p class="muted">Gain is the slope of estimated torque against true external torque during a push. A gain of 1.0 means the estimate captures the full push.</p>
-          <div class="scroll tablebox"><table class="metrics" id="metrics"><thead><tr><th>Metric</th><th>J1</th><th>J2</th><th>J3</th><th>J4</th></tr></thead><tbody></tbody></table></div>
-        </details>
         <details class="notes">
           <summary>Reproducing the MuJoCo experiment</summary>
           <div class="copyrow"><h4>Record, export and evaluate</h4><button class="copy" type="button" data-copy="cmds">Copy</button></div>
@@ -462,7 +448,6 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
             <tbody>
               <tr><td data-l="Decision">Where to validate first</td><td data-l="What we chose">Simulation, scoring the estimate against MuJoCo's true external torque, on our mentor's advice.</td><td data-l="Trade-off">Exact ground truth, but the simulated motor is an ideal PD law with no friction or current limits, so sim proves the pipeline, not the motor model.</td></tr>
               <tr><td data-l="Decision">Teleop interface</td><td data-l="What we chose">Joint-by-joint leader arms whose angles become position targets at 100&nbsp;Hz: MIT targets in simulation, the SDK's native position mode on the robot.</td><td data-l="Trade-off">Low latency and intuitive, but targets can step between samples; the QP mode (20&nbsp;Hz) smooths them at the cost of lag. The actuator still checks range, speed, feedback freshness and effort.</td></tr>
-              <tr><td data-l="Decision">Model inputs</td><td data-l="What we chose">Tested the official inputs [q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg>, q<sub>cmd</sub>−q] against [q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg>] alone.</td><td data-l="Trade-off">The position error makes free motion look far better (0.82 → 0.13&nbsp;Nm on hardware data), but during a push the position-control term already carries part of the force, so the model explains the push away: it keeps 51–69% of a push in simulation and 31–38% in a counterfactual test on hardware data.</td></tr>
               <tr><td data-l="Decision">Logging</td><td data-l="What we chose">In simulation we recorded at about 250&nbsp;Hz, then held the most recent sample to resample at 100&nbsp;Hz. We recorded at 100&nbsp;Hz on the robot.</td><td data-l="Trade-off">Every exported row is one real, consistent sample, and recording is off by default and never touches control. Costs disk space and an export step.</td></tr>
               <tr><td data-l="Decision">Free-motion data</td><td data-l="What we chose">In simulation, scripted sweeps around a home pose, collision-checked with 1.5&nbsp;cm clearance. On the robot, ten 62.5&nbsp;s scripted episodes replayed in position mode.</td><td data-l="Trade-off">At the teleop reference the grippers hang 2&nbsp;cm from the torso; naive motion hit it with 55&nbsp;Nm. The safe home pose covers less of the workspace.</td></tr>
               <tr><td data-l="Decision">Admittance on the robot</td><td data-l="What we chose">Joint space: every joint of the yielding arm gets its own virtual spring, damper and mass, sent as a position reference.</td><td data-l="Trade-off">No inverse-kinematics step can fail when a hand moves the arm quickly, which stopped every session of the Cartesian version on the robot. The give is set per joint rather than at the hand, and the deadband (up to 3&nbsp;Nm) ignores light touches.</td></tr>
@@ -625,15 +610,21 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
   <div class="wrap">
     <div class="chapter-index">
       <h2 id="results-title">Results</h2>
-      <p>We tested contact in motion and at rest. The position and velocity model drove both live controllers.</p>
+      <p>We tested NEXT as a contact sensor and used it to drive two controllers.</p>
       <nav aria-label="Results topics">
         <ol>
+          <li>
+            <a href="#model-evaluation">Model Evaluation</a>
+            <div class="subtopics">
+              <a href="#sim-findings">Simulated pushes</a>
+              <a href="#weight">Known loads</a>
+            </div>
+          </li>
           <li>
             <a href="#estimator">Torque estimation</a>
             <div class="subtopics">
               <a href="#next-estimate">Pushing a box</a>
               <a href="#stationary">Stationary sensing</a>
-              <a href="#weight">Known loads</a>
             </div>
           </li>
           <li>
@@ -653,19 +644,75 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
       </nav>
     </div>
     <div class="topics" id="demos">
+      <article class="topic" id="model-evaluation">
+        <h3>Model Evaluation</h3>
+        <p>Does the model that best predicts motor torque in free motion also give the most accurate estimate of contact? We compared three versions of NEXT.</p>
+        <table class="comparison">
+          <thead><tr><th scope="col">Model</th><th scope="col">Inputs</th><th scope="col">Purpose</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">qv</th><td>Position q and velocity <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg></td><td>Establish a baseline using joint motion alone.</td></tr>
+            <tr><th scope="row">qv_te</th><td>q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> and tracking error q<sub>cmd</sub> − q</td><td>Capture how the servo responds to position error.</td></tr>
+            <tr><th scope="row">qv_dir</th><td>q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> and last motion direction</td><td>Account for friction as each joint comes to rest.</td></tr>
+          </tbody>
+        </table>
+        <h4 id="sim-findings">Adding tracking error hid part of the push</h4>
+        <p>On the <a href="#data">first ten robot recordings</a>, adding tracking error cut free-motion prediction error from <b>0.82 to 0.13&nbsp;N·m</b>. A push also changes the gap between commanded and measured position. With that gap as an input, NEXT can mistake part of the push for the robot’s own effort.</p>
+        <p>In the <a href="#simulation">MuJoCo push test</a>, a gain of 1 means the estimate changes by the same amount as the applied torque. Across the first four joints of the left arm, gain ranged from <b>0.96 to 1.03</b> for qv and <b>0.51 to 0.69</b> for qv_te.</p>
+        <div class="chart">
+          <h4>Torque gain by joint in MuJoCo</h4>
+          <div class="legend"><span><i style="background:var(--accent)"></i>qv · Position and velocity</span><span><i style="background:var(--gray)"></i>qv_te · With tracking error</span><span>Dashed line · Gain of 1</span></div>
+          <div id="gainChart"></div>
+          <div class="scale"><i></i><div id="gainScale"></div></div>
+        </div>
+        <details class="notes">
+          <summary>Simulated push metrics by joint</summary>
+          <p>Gain is the slope of estimated torque against true external torque during the 14 pushes. We trained each variant once and scored the left arm. J5–J7 saw less than 0.1&nbsp;N·m, so we report J1–J4.</p>
+          <div class="scroll tablebox"><table class="metrics" id="metrics"><thead><tr><th>Metric</th><th>J1</th><th>J2</th><th>J3</th><th>J4</th></tr></thead><tbody></tbody></table></div>
+        </details>
+        <details class="notes" id="real">
+          <summary>Why tracking error matters on the real robot</summary>
+          <p>In position mode, the controller adjusts motor torque to reduce tracking error <i>e</i>. On the initial recordings, predicting the mean torque gave a free-motion error of 0.95&nbsp;N·m, close to the result for qv.</p>
+          <p>The per-joint law τ = K<sub>p</sub>e + K<sub>d</sub><svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> + c fits J1–J4 with held-out R² 0.97–0.996. K<sub>p</sub> is about 312&nbsp;N·m/rad on J1–J2, 249 on J3–J4 and 150 on J5–J7. A rigid-body model (gravity and inertia) explains only R² 0.05–0.40, or 0.30–0.55 with friction.</p>
+          <p>We used this fitted law to model a 2&nbsp;N·m disturbance in the recorded data. The estimated external torque retained about 105% of that modeled disturbance with qv and only 31–38% with qv_te.</p>
+        </details>
+        <h4 id="weight">Last motion direction improved load estimates at rest</h4>
+        <p>At rest, qv faced a different problem. Motor torque at the first joint of the left arm settled at −6.0, −3.0 and −6.2&nbsp;N·m in three holds at the same commanded pose. We tested whether the direction each joint moved before stopping could help NEXT distinguish friction from a load.</p>
+        <p>Static friction masked weights added after the arm stopped. We hung 0.77&nbsp;kg or 1.54&nbsp;kg from the left wrist <b>before the final approach</b> and reached the same pose from both directions. We also repeated the approaches without a load.</p>
+        <figure>
+          <a class="illustration" href="images/weight_truth_vs_estimate.png"><img src="images/weight_truth_vs_estimate.png" width="3000" height="1040" alt="Three plots of estimated versus expected external torque. The model with last motion direction follows the diagonal most closely." loading="lazy"></a>
+          <figcaption><b>Left arm, joints J1–J4.</b> The dashed line shows perfect agreement. Filled and hollow markers distinguish approach directions, marker size indicates load, and crosses show unloaded holds.</figcaption>
+        </figure>
+        <p>Across five loaded trials, <b>qv_dir</b> had the lowest RMS torque error at this pose, <b>0.90&nbsp;N·m</b> compared with 1.52 for qv and 1.50 for qv_te. It predicted the wrong torque direction in one of 20 joint measurements, compared with five for each of the other models.</p>
+        <details class="notes">
+          <summary>Torque error by model and load</summary>
+          <p>For each hold, we calculated the expected torque from the mass, gravity and the vertical component of the wrist Jacobian. The weight hung on the J7 axis, so J5–J7 carried less than 0.05&nbsp;N·m. We scored J1–J4 without subtracting an unloaded hold. The free-motion scores below come from a separate set of 16 held-out recordings.</p>
+          <div class="scroll tablebox"><table class="metrics"><thead><tr><th>Metric</th><th>qv</th><th>qv_te</th><th>qv_dir</th></tr></thead><tbody>
+            <tr><td>Free-motion error (RMSE)</td><td>0.50&nbsp;N·m</td><td class="best">0.18&nbsp;N·m</td><td>0.40&nbsp;N·m</td></tr>
+            <tr><td>Loaded torque error (RMS, 5 trials × J1–J4)</td><td>1.52&nbsp;N·m</td><td>1.50&nbsp;N·m</td><td class="best">0.90&nbsp;N·m</td></tr>
+            <tr><td>Wrong torque sign (out of 20)</td><td>5</td><td>5</td><td class="best">1</td></tr>
+            <tr><td>Fraction of load estimated at 0.77 / 1.54&nbsp;kg (mean of both directions)</td><td>1.03 / 0.73</td><td>0.13 / 0.25</td><td class="best">1.05 / 1.14</td></tr>
+            <tr><td>Largest false torque with no weight (J1–J4)</td><td>1.76&nbsp;N·m</td><td class="best">0.13&nbsp;N·m</td><td>1.08&nbsp;N·m</td></tr>
+          </tbody></table></div>
+          <p><b>Measurement limits.</b> We ran each condition once. The calculated torque agreed with the measured change in motor torque to within about 10–20%. On J1, qv_dir estimated 1.1–1.4 times the expected torque.</p>
+          <p><b>Direction sensitivity.</b> Wrist motion of less than a milliradian flipped the direction inputs, changing the J4 estimate by 0.7&nbsp;N·m between two otherwise identical runs. Holding those inputs fixed gave 0.73&nbsp;N·m in both runs, close to the expected 0.70&nbsp;N·m.</p>
+        </details>
+        <h4 id="model-choice">Choosing a model for live control</h4>
+        <p>We used <b>qv</b> for both <a href="#feedback">force feedback</a> and <a href="#compliance">admittance control</a>. It preserved the simulated push signal even though qv_te predicted free motion more accurately. The load test favored qv_dir at one pose, but small encoder fluctuations could flip its direction input.</p>
+      </article>
+
       <article class="topic" id="estimator">
         <h3>Estimating external torque on the real robot</h3>
-        <p>How much of a motor’s torque comes from a push? At 100&nbsp;Hz, NEXT uses the last half second of joint positions <i>q</i> and velocities <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> to predict the torque each motor would need in free motion. We subtract that prediction from the measured motor torque to get the residual <i>r</i>.</p>
+        <p>To turn the model’s prediction into a contact signal, we subtract the predicted free-motion torque from the measured motor torque at each joint. This difference is the residual <i>r</i>.</p>
         <figure class="control" id="estimator-graph">
           <a class="illustration" href="images/estimator.svg">
             <img src="images/estimator.svg" width="1000" height="506" loading="lazy" alt="NEXT subtracts predicted free-motion torque from measured torque to form r. The external torque estimate is the startup bias b minus r. It feeds both control applications.">
             <span>Enlarge diagram</span>
           </a>
-          <figcaption>Follow the orange torque estimate to <a href="#feedback">06 · Force feedback</a> or <a href="#compliance">07 · Admittance control</a>.</figcaption>
+          <figcaption>Follow the orange torque estimate to <a href="#feedback">07 · Force feedback</a> or <a href="#compliance">08 · Admittance control</a>.</figcaption>
         </figure>
         <p>With the arm still and unloaded, we save the median residual over two seconds as the bias <i>b</i>. The motor reacts against a push, so we reverse the sign after removing the bias. This gives the estimated external torque <b class="equation"><svg class="variable" role="img" aria-label="tau hat"><use href="#tau-hat"/></svg><sub>ext</sub> = b − r</b> at each joint, in N·m.</p>
         <h4 id="next-estimate">Detecting contact as the gripper pushes a box</h4>
-        <p>Does the trained model see contact? An operator drove the right arm with the leader and pushed a box three times. NEXT’s estimate drops each time the gripper presses on the box and returns to zero when it lets go.</p>
+        <p>An operator drove the right arm with the leader and pushed a box three times. NEXT’s estimate drops each time the gripper presses on the box and returns to zero when it lets go.</p>
         <figure class="clip narrow">
           <div class="media tall"><video aria-label="Estimated external torque while the right arm pushes a box" muted loop playsinline controls preload="metadata"><source src="videos/teleop_in_contact.mp4" type="video/mp4"></video><div class="ph"><b>External force estimate</b>add videos/teleop_in_contact.mp4</div></div>
           <figcaption><b>In contact.</b> Estimated external torque on the right arm, in N·m, during teleoperation.</figcaption>
@@ -676,40 +723,14 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
           <div class="media tall"><video aria-label="Estimated external torque while the arms are pushed" muted loop playsinline controls preload="metadata"><source src="videos/next_monitor_push.mp4" type="video/mp4"></video><div class="ph"><b>Stationary sensing</b>add videos/next_monitor_push.mp4</div></div>
           <figcaption><b>Stationary sensing.</b> Estimated external torque on each arm, in N·m, while the robot holds still.</figcaption>
         </figure>
-        <h4 id="weight">Static friction masked loads added at rest</h4>
-        <p>To measure how closely the estimate matched a real load, we hung 0.77&nbsp;kg and 1.54&nbsp;kg from the left wrist and compared the estimated joint torques with the torques each weight should produce.</p>
-        <p>Static friction masked a weight added after the arm stopped. We attached each weight <b>before the final approach</b>, then reached the same pose from both directions, with and without the load.</p>
-        <figure>
-          <a class="illustration" href="images/weight_truth_vs_estimate.png"><img src="images/weight_truth_vs_estimate.png" width="3000" height="1040" alt="Three plots of estimated versus expected external torque. The model with last motion direction follows the diagonal most closely." loading="lazy"></a>
-          <figcaption><b>Left arm, joints J1–J4.</b> The dashed line shows perfect agreement. Filled and hollow markers distinguish approach directions, marker size indicates load, and crosses show unloaded holds.</figcaption>
-        </figure>
-        <p>Adding each joint’s last motion direction (<b>qv_dir</b>) gave the lowest error at this pose, <b>0.90&nbsp;N·m RMS</b> across five loaded trials. The model with tracking error reported only 13–25% of the load. We tested one pose on one arm, so the result is specific to that setup.</p>
-        <details class="notes">
-          <summary>Torque error by model and load</summary>
-          <p>For each hold, we calculated the expected torque from the mass, gravity and the vertical component of the wrist Jacobian. The weight hung on the J7 axis, so J5–J7 carried less than 0.05&nbsp;N·m. We evaluated J1–J4 against the expected torque without subtracting a paired unloaded run.</p>
-          <div class="scroll tablebox"><table class="metrics"><thead><tr><th>Metric</th><th>qv</th><th>qv_te</th><th>qv_dir</th></tr></thead><tbody>
-            <tr><td>Free-motion error, 16 held-out recordings (RMSE)</td><td>0.50&nbsp;Nm</td><td class="best">0.18&nbsp;Nm</td><td>0.40&nbsp;Nm</td></tr>
-            <tr><td>Error vs. true external torque, weight on (RMS, 5 trials × J1–J4)</td><td>1.52&nbsp;Nm</td><td>1.50&nbsp;Nm</td><td class="best">0.90&nbsp;Nm</td></tr>
-            <tr><td>Joints with the wrong sign (of 20)</td><td>5</td><td>5</td><td class="best">1</td></tr>
-            <tr><td>Share of the weight reported, 0.77 / 1.54&nbsp;kg (both directions averaged; 1 = all)</td><td>1.03 / 0.73</td><td>0.13 / 0.25</td><td class="best">1.05 / 1.14</td></tr>
-            <tr><td>Largest false torque with no weight (J1–J4)</td><td>1.76&nbsp;Nm</td><td class="best">0.13&nbsp;Nm</td><td>1.08&nbsp;Nm</td></tr>
-          </tbody></table></div>
-          <p><b>Limits.</b> One pose, one arm and one run per condition. J5–J7 carry under 0.05&nbsp;Nm with the weight on the J7 axis, so they are not tested. The formula agrees with the measured motor step to within about 10–20%, and qv_dir overestimates J1 by 1.1–1.4×. Sub-milliradian jiggle flips qv_dir's direction flags on the wrist joints, which moved its J4 estimate by 0.7&nbsp;Nm between two identical runs. With those flags held fixed, the two runs agree (0.73&nbsp;Nm each, truth 0.70). The real-time estimator behind the compliance demos still runs qv.</p>
-        </details>
-        <details class="notes" id="real">
-          <summary>Why tracking error can hide contact</summary>
-          <p>In the first ten hardware recordings, a model of the position controller explained most of the observed motor torque on J1–J4. The relationship between tracking error and torque was strong enough for NEXT to explain away part of a push.</p>
-          <p>Adding tracking error reduced free-motion error from 0.82 to 0.13&nbsp;N·m. When we modeled a 2&nbsp;N·m disturbance using the fitted control law, the residual retained only 31–38% of it, compared with about 105% using position and velocity. This was a calculation based on recorded motion. The hanging weights gave us a physical test.</p>
-          <p>In position mode the measured torque follows the tracking error. A per-joint law τ = K<sub>p</sub>e + K<sub>d</sub><svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> + c fits J1–J4 with held-out R² 0.97–0.996. K<sub>p</sub> is about 312&nbsp;Nm/rad on J1–J2, 249 on J3–J4 and 150 on J5–J7. A rigid-body model (gravity and inertia) explains only R² 0.05–0.40, or 0.30–0.55 with friction.</p>
-        </details>
       </article>
 
       <article class="topic" id="feedback">
         <h3>Returning contact torque to the operator</h3>
-        <p>The operator moves the leader arm. We map its joint angles to position commands for the Hexfellow. When someone pushes the robot, the <a href="#estimator">estimator in 05</a> sends the contact torque back toward the operator.</p>
+        <p>The operator moves the leader arm. We map its joint angles to position commands for the Hexfellow. When someone pushes the robot, the <a href="#estimator">estimator in 06</a> sends the contact torque back toward the operator.</p>
         <figure class="control" id="feedback-graph">
           <a class="illustration" href="images/feedback.svg">
-            <img src="images/feedback.svg" width="1000" height="514" loading="lazy" alt="Leader angles command the Hexfellow. The robot’s joint data returns through estimator 05, the feedback law and a servo driver that applies current to the leader arm.">
+            <img src="images/feedback.svg" width="1000" height="514" loading="lazy" alt="Leader angles command the Hexfellow. The robot’s joint data returns through estimator 06, the feedback law and a servo driver that applies current to the leader arm.">
             <span>Enlarge diagram</span>
           </a>
           <figcaption>The subscript L marks the leader’s joint angle, torque and motor current. <a href="#feedback-result">Watch the feedback test</a>.</figcaption>
@@ -723,7 +744,6 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
           </figure>
           <div>
             <p>One person guided the Hexfellow while another pushed its arm. The operator could feel the push through the corresponding leader arm as the robot continued to follow.</p>
-            <p>The <a href="#feedback">feedback controller</a> scaled the torque by 0.1 and limited it separately at each joint.</p>
           </div>
         </div>
       </article>
@@ -733,7 +753,7 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
         <p>Here the <a href="#estimator">same torque estimate</a> changes the robot’s own motion. Admittance control shifts the position reference <i>q</i><sub>ref</sub> in the direction of a push, letting the arm yield while its position servos keep tracking the reference.</p>
         <figure class="control" id="compliance-graph">
           <a class="illustration" href="images/compliance.svg">
-            <img src="images/compliance.svg" width="1000" height="952" loading="lazy" alt="A. Filtered external torque drives a mass–damper–spring model. Its offset is added to the fixed goal. B. A single admittance control loop takes the planned bottle reach and estimator 05 feedback, commands the arm and pauses the path until the arm returns.">
+            <img src="images/compliance.svg" width="1000" height="952" loading="lazy" alt="A. Filtered external torque drives a mass–damper–spring model. Its offset is added to the fixed goal. B. A single admittance control loop takes the planned bottle reach and estimator 06 feedback, commands the arm and pauses the path until the arm returns.">
             <span>Enlarge diagram</span>
           </a>
           <figcaption>Compare the <a href="#compliance-real">fixed-pose test</a> with the <a href="#bottle-reach">bottle reach</a>. The dashed arrow controls when the planned motion advances.</figcaption>
@@ -747,7 +767,7 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
           </figure>
           <div>
             <p>When a person pushed or pulled one arm, that arm yielded while the other held its pose. After release, the displaced arm returned to its original target.</p>
-            <p>Across 39 pushes, the arms recovered 90% of the displacement in <b>0.6–0.8&nbsp;s</b>. The live controller used the position and velocity model (<a href="#model">qv</a>).</p>
+            <p>Across 39 pushes, the arms recovered 90% of the displacement in <b>0.6–0.8&nbsp;s</b>.</p>
           </div>
         </div>
         <dl class="specs">
@@ -794,7 +814,7 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
   <div class="wrap">
     <div class="head">
       <h2 id="conclusion-title">Conclusion</h2>
-      <p>The same torque estimate let the operator feel a push and the robot yield to it. Static friction limited the accuracy of load estimates at rest.</p>
+      <p>The same torque estimate let the operator feel a push and the robot yield to it. Estimating the size of a load at rest remains harder because of static friction.</p>
     </div>
     <details class="notes">
       <summary>Challenges and next steps</summary>
@@ -802,23 +822,20 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
         <div>
           <h3>Deployment challenges</h3>
           <ul>
-            <li><b>The model explained contact away.</b> With q<sub>cmd</sub>−q as an input, the PD term kp(q<sub>cmd</sub>−q) already carries part of every push, so NEXT under-reported contact by 31–49%.</li>
             <li><b>Free motion was not free.</b> At the teleop reference pose the grippers sit 2&nbsp;cm from the torso column, and naive sweeps produced 55&nbsp;Nm of contact torque in the "contact-free" data.</li>
             <li><b>Mirroring the right arm.</b> Its joint signs were derived from the CAD, not measured, and had to be checked joint by joint in the preview.</li>
             <li><b>The Cartesian controller could not keep up on the robot.</b> Its IK solver assumed the simulated servo and stopped whenever a hand moved the arm faster than that; a spring–damper per joint needs no solver.</li>
             <li><b>A held arm shook.</b> Held by a hand, the yielding arm oscillated at 1.2–1.5&nbsp;Hz, which a closed-loop simulation with a spring for the hand reproduced; a stronger damper on a pushed joint removed it.</li>
-            <li><b>Friction held the weight.</b> A weight hung during a hold changes nothing: static friction keeps the joints where they are. It had to go on before the final approach, paired with an unloaded hold reached from the same side.</li>
             <li><b>Hardware details.</b> The J2 saddle-to-faceplate joint on the leader shoulder takes M2.5 screws, not the M3×10 in the assembly notes.</li>
           </ul>
         </div>
         <div>
           <h3>Limitations and future work</h3>
           <ul>
-            <li>Static friction: at the same commanded pose the resting torque of left J1 was −6.0, −3.0 and −6.2&nbsp;Nm in three holds, which q and <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> alone cannot tell apart; in the known-weight test, adding each joint's last motion direction resolved most of it. Without the tracking error, the hardware model's free-motion error (0.82&nbsp;Nm) is close to always predicting the mean torque (0.95&nbsp;Nm).</li>
             <li>Fast shoves end a session on purpose: the position session's safety limits stop it when a hand moves a joint faster than about 0.6&nbsp;rad/s.</li>
-            <li>In simulation: one training run per variant, left arm only, 8.5 minutes of data and 14 evaluation pushes.</li>
             <li>The grip triggers are not read yet, so the grippers cannot be teleoperated.</li>
-            <li>Next: debounce the direction input and retrain qv_dir, use it live in the compliance controller and the force feedback, add gravity compensation to the leader arms so the feedback is easier to feel, and repeat the weight test at more poses and on the right arm.</li>
+            <li>We plan to filter the direction signal, retrain qv_dir and test it at more poses on both arms before using it for live control.</li>
+            <li>Adding gravity compensation to the leader arms could make subtle contact easier for the operator to feel.</li>
           </ul>
         </div>
       </div>
@@ -982,10 +999,10 @@ footer p{margin:0 0 8px;max-width:80ch}
   const J = ['J1', 'J2', 'J3', 'J4'];
   const gain = {nocmd: [1.01, 0.97, 0.96, 1.03], cmd: [0.56, 0.69, 0.65, 0.51]};
   const rows = [
-    ['Gain, share of push recovered', 'hi', [0.56, 0.69, 0.65, 0.51], [1.01, 0.97, 0.96, 1.03]],
+    ['Torque gain', 'hi', gain.cmd, gain.nocmd],
     ['Correlation with truth', 'hi', [0.91, 0.96, 0.83, 0.91], [0.97, 0.97, 0.91, 0.97]],
-    ['Error during pushes (Nm)', 'lo', [0.78, 0.70, 0.24, 0.53], [0.41, 0.45, 0.19, 0.26]],
-    ['False torque, no contact (Nm)', 'lo', [0.33, 0.37, 0.17, 0.19], [0.40, 0.46, 0.19, 0.24]]
+    ['Error during pushes (N·m)', 'lo', [0.78, 0.70, 0.24, 0.53], [0.41, 0.45, 0.19, 0.26]],
+    ['False torque, no contact (N·m)', 'lo', [0.33, 0.37, 0.17, 0.19], [0.40, 0.46, 0.19, 0.24]]
   ];
   const size = [1.56, 1.89, 0.42, 0.98];
 
@@ -1011,9 +1028,9 @@ footer p{margin:0 0 8px;max-width:80ch}
   body.innerHTML = rows.map(([name, better, cmd, nocmd]) => {
     const cell = (v, o) => `<td class="${(better === 'hi' ? v >= o : v <= o) ? 'best' : ''}">${v.toFixed(2)}</td>`;
     return `<tr class="grp"><td colspan="5">${name}</td></tr>
-      <tr><td>Inputs q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg></td>${nocmd.map((v, i) => cell(v, cmd[i])).join('')}</tr>
-      <tr><td>Inputs q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg>, q<sub>cmd</sub>−q</td>${cmd.map((v, i) => cell(v, nocmd[i])).join('')}</tr>`;
-  }).join('') + `<tr class="grp"><td colspan="5">Push size, RMS of the true external torque (Nm)</td></tr>
+      <tr><td>qv</td>${nocmd.map((v, i) => cell(v, cmd[i])).join('')}</tr>
+      <tr><td>qv_te</td>${cmd.map((v, i) => cell(v, nocmd[i])).join('')}</tr>`;
+  }).join('') + `<tr class="grp"><td colspan="5">Push size, RMS of the true external torque (N·m)</td></tr>
       <tr><td>Both</td>${size.map(v => `<td>${v.toFixed(2)}</td>`).join('')}</tr>`;
 
   // ---------- Missing media: show a labelled placeholder ----------

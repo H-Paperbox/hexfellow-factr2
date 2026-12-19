@@ -1,6 +1,6 @@
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 952" width="1000" height="952" role="img" aria-labelledby="name desc">
 <title id="name">Admittance control</title>
-<desc id="desc">For a fixed target, estimator 05 drives a low-pass filter, a speed-dependent deadband and a joint admittance model. Add its angular offset to the goal and limit the reference sent to the arm. For the bottle reach, one admittance control loop takes the planned target and the same torque estimate. Contact pauses the trajectory. After release, motion resumes only when the arm rejoins the saved point.</desc>
+<desc id="desc">For a fixed target, estimator 06 drives a low-pass filter, a speed-dependent deadband and a joint admittance model. Add its angular offset to the goal and limit the reference sent to the arm. For the bottle reach, one admittance control loop takes the planned target and the same torque estimate. Contact pauses the trajectory. After release, motion resumes only when the arm rejoins the saved point.</desc>
 <defs>
   <style>
     text {font-family: "Helvetica Neue", Arial, sans-serif; fill:#1c2525; text-anchor:middle}
@@ -53,7 +53,7 @@
 <!-- Figure title and signal key -->
 <g>
   <rect x="28" y="24" width="46" height="35" rx="6" fill="#c94008"/>
-  <text x="51" y="48" class="tag white">07</text>
+  <text x="51" y="48" class="tag white">08</text>
   <text x="90" y="51" class="title left">Admittance control</text>
   <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M576 42h34"/>
   <text x="622" y="49" class="small teal left">Joint data</text>
@@ -98,7 +98,7 @@
 <!-- A. Position feedback, speed input and external torque path -->
 <g>
   <rect class="estimate" x="782" y="374" width="190" height="84" rx="10"/>
-  <text x="877" y="410" class="tag orange">05 · NEXT</text>
+  <text x="877" y="410" class="tag orange">06 · NEXT</text>
   <text x="877" y="437" class="label orange">Estimator</text>
   <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M877 276 V373"/>
   <g class="notation teal" transform="translate(752 349)" aria-label="Position, velocity and motor torque">
@@ -173,7 +173,7 @@
     <text x="66" y="6" class="math sub">motor</text>
   </g>
   <rect class="estimate" x="782" y="801" width="190" height="84" rx="10"/>
-  <text x="877" y="837" class="tag orange">05 · NEXT</text>
+  <text x="877" y="837" class="tag orange">06 · NEXT</text>
   <text x="877" y="864" class="label orange">Estimator</text>
   <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M877 728H667V706"/>
   <circle cx="877" cy="728" r="4.8" fill="#136b76"/>

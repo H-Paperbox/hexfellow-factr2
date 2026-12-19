@@ -47,7 +47,7 @@
 <!-- Figure title and signal key -->
 <g>
   <rect x="28" y="24" width="46" height="35" rx="6" fill="#c94008"/>
-  <text x="51" y="48" class="tag white">05</text>
+  <text x="51" y="48" class="tag white">06</text>
   <text x="90" y="51" class="title left">External torque estimator</text>
   <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M576 42h34"/>
   <text x="622" y="49" class="small teal left">Joint data</text>
@@ -107,10 +107,10 @@
   <path class="flow" stroke="#cf430c" marker-end="url(#torque)" d="M766 347V191H795"/>
   <circle cx="766" cy="347" r="4.8" fill="#cf430c"/>
   <rect class="estimate" x="796" y="148" width="176" height="86" rx="10"/>
-  <text x="884" y="181" class="tag orange">06 · LEADER</text>
+  <text x="884" y="181" class="tag orange">07 · LEADER</text>
   <text x="884" y="210" class="compact orange">Force feedback</text>
   <rect class="estimate" x="796" y="304" width="176" height="86" rx="10"/>
-  <text x="884" y="337" class="tag orange">07 · ROBOT</text>
+  <text x="884" y="337" class="tag orange">08 · ROBOT</text>
   <text x="884" y="366" class="label orange">Admittance</text>
 </g>
 <!-- Robot sign convention -->

@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reproducing FACTR2 (NEXT) on Hexfellow Bimanual Robot and Applications</title>
-<meta name="description" content="Reproducing FACTR 2's NEXT external torque estimator on the Hexfellow Maver X4. EECS C106A/206A final project, UC Berkeley, Fall 2026.">
+<title>FACTR HEX – Reproducing FACTR 2 on Hexfellow</title>
+<meta name="description" content="FACTR HEX: reproducing FACTR 2's neural external torque estimation (NEXT) on the bimanual Hexfellow, with admittance control and force-feedback teleoperation. EECS C106A/206A final project, UC Berkeley, Fall 2026.">
+<link rel="icon" type="image/svg+xml" href="images/factr_hex_icon.svg">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <style>
 /* VOICE  research project page in the FACTR 2 family: light, calm, exact
    IDEA   the FACTR 2 project page, carried over to our robot: same light paper, in Hexfellow orange
@@ -24,10 +26,6 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 .todo{background:#fff4c2;border-radius:4px;padding:0 4px}
 .wrap{max-width:1080px;margin:0 auto;padding-inline:max(5vw,16px)}
 .t{color:var(--accent)}.r{color:#6d7470}.b{color:var(--char)}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;background:var(--panel);border:1px solid var(--edge);color:var(--ink);text-decoration:none;font-weight:700;font-size:15.5px;transition:border-color .2s,box-shadow .2s}
-.btn:hover,.btn:focus-visible{border-color:var(--accent);box-shadow:var(--shadow);outline:none}
-.btn svg{width:17px;height:17px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -38,10 +36,13 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 .hero canvas,.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero video{z-index:1;object-position:50% 50%}
 .hero .shade{position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(8,12,10,.25) 0%,rgba(8,12,10,0) 35%,rgba(8,12,10,.55) 78%,rgba(8,12,10,.8) 100%)}
-.hero-in{position:absolute;z-index:3;left:0;right:0;bottom:clamp(40px,9vh,96px);color:#fff}
-.hero h1{font-size:clamp(44px,8vw,92px);font-weight:800;letter-spacing:-.02em}
+.hero-in{position:absolute;z-index:3;left:0;right:0;bottom:clamp(40px,9vh,96px);color:#fff;padding-inline:max(3vw,16px)}
+.hero h1{font-size:clamp(44px,8vw,92px);font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:.2em}
+.hero h1 img{height:1.15em;width:auto;flex:none}
+.hero h1 b{color:var(--accent)}
 .hero:not(.novideo) .hero-in{text-shadow:0 2px 18px rgba(0,0,0,.35)}
-.hero .sub{font-size:clamp(17px,2vw,21px);max-width:42ch;margin:16px 0 0;opacity:.92}
+.hero .sub{font-size:clamp(22px,3vw,36px);font-weight:600;line-height:1.2;margin:14px 0 0}
+.hero .people{display:flex;flex-wrap:wrap;gap:2px 24px;font-size:clamp(16px,1.6vw,19px);margin:14px 0 0;opacity:.92}
 .hero .course{font-size:15px;margin:8px 0 0;opacity:.75}
 .hero .hint{position:absolute;z-index:3;right:max(5vw,16px);bottom:clamp(40px,9vh,96px);font-size:14px;display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.75)}
 .hero .hint i{width:1px;height:42px;background:linear-gradient(currentColor,transparent);animation:drop 2.2s ease-in-out infinite}
@@ -61,14 +62,11 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
   </video>
   <div class="shade"></div>
   <p class="missing-note todo">Hero video not found: add videos/hero.mp4</p>
-  <div class="hero-in wrap">
-    <h1>NEXT on Hexfellow</h1>
-    <p class="sub">Learned external joint torque sensing for a two-arm mobile manipulator with no force sensor, reproducing FACTR&nbsp;2's NEXT.</p>
+  <div class="hero-in">
+    <h1><img src="images/factr_hex_icon_on_dark.svg" alt="" width="128" height="128"><span>FACTR <b>HEX</b></span></h1>
+    <p class="sub">Reproducing FACTR&nbsp;2 on Hexfellow</p>
+    <p class="people"><span>Reno Zhao</span><span>Jiangshan (Frank) Gong</span><span>Zihe Liu</span></p>
     <p class="course">EECS C106A/206A final project, UC Berkeley, Fall 2026</p>
-    <div class="btns">
-      <a class="btn" href="#abstract">Read the project</a>
-      <a class="btn" href="#videos">Videos</a>
-    </div>
   </div>
   <div class="hint"><i></i>Scroll</div>
 </header>
@@ -76,7 +74,8 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 <style>
 .nav{position:sticky;top:0;z-index:20;background:rgba(251,252,250,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:20px;height:56px;max-width:1240px}
-.nav .home{font-weight:800;text-decoration:none;white-space:nowrap}
+.nav .home{font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.nav .home img{width:28px;height:28px}
 .nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
 .nav .links::-webkit-scrollbar{display:none}
 .nav .links a{flex:none;text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:500;padding:8px 10px;border-radius:8px}
@@ -85,50 +84,78 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 </style>
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
-    <a class="home" href="#top">NEXT on Hexfellow</a>
+    <a class="home" href="#top"><img src="images/factr_hex_icon.svg" alt="" width="28" height="28"><span>FACTR <span class="t">HEX</span></span></a>
     <div class="links">
-      <a href="#abstract">Abstract</a><a href="#intro">Introduction</a><a href="#videos">Videos</a><a href="#leader">Leader arms</a><a href="#design">Model design</a><a href="#results">Results</a><a href="#demos">Demos</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Materials</a>
+      <a href="#intro">Introduction</a><a href="#leader">Leader arms</a><a href="#design">Model design</a><a href="#results">Results</a><a href="#demos">Demos</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Materials</a>
     </div>
   </div>
 </nav>
 
 <style>
-.paper{text-align:center;padding-block:clamp(56px,8vw,96px) clamp(40px,5vw,64px)}
-.paper h1{font-size:clamp(28px,3.6vw,36px);font-weight:700;max-width:30ch;margin-inline:auto}
-.authors{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 28px;margin:24px auto 0;font-size:17px}
-.authors a{text-decoration:none;border-bottom:1px solid var(--edge)}
-.authors a:hover{border-color:var(--accent);color:var(--accent-ink)}
-.authors sup{color:var(--accent-ink);font-weight:700;margin-left:1px}
-.cofirst{color:var(--muted);font-size:14px;margin:8px 0 0}
-.cofirst sup{color:var(--accent-ink);font-weight:700}
-.affil{color:var(--muted);margin:10px 0 0}
-.venue{color:var(--accent-ink);font-weight:800;font-size:18px;margin:14px 0 0}
-.paper .btns{justify-content:center}
-.abstract{max-width:880px;margin:44px auto 0;text-align:left;padding-top:28px;border-top:1px solid var(--line)}
-.label{font-size:14.5px;font-weight:700;color:var(--muted);margin:0 0 8px}
-.abstract p{margin:0 0 14px}
+.paper{text-align:center;padding-block:clamp(28px,3.5vw,40px) clamp(40px,5vw,64px)}
+.paper h1{font-size:clamp(28px,3.6vw,36px);font-weight:700;margin-inline:auto}
+.names{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin:14px 0 0;color:var(--muted);font-size:17px}
+.intro{max-width:880px;margin:24px auto 0;text-align:left;padding-top:24px;border-top:1px solid var(--line);font-size:17.5px}
+.intro p{margin:0 0 14px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin:26px 0 0;padding:0;list-style:none}
+.goals li{margin:0;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:12px;box-shadow:var(--shadow);font-size:15.5px;color:#34413b}
+.goals b{display:block;font-size:17px;color:var(--ink);margin-bottom:4px}
+.reel{position:relative;max-width:min(880px,calc((100svh - 190px)*4/3));margin:40px auto 0}
+.reel-track{position:relative;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px;overscroll-behavior-x:contain}
+.reel-track::-webkit-scrollbar{display:none}
+.reel-track:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.reel .slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.reel .slide figcaption{margin-top:12px;font-size:16.5px;color:var(--ink);text-align:center;text-wrap:balance}
+.reel-nav{position:absolute;inset:0 0 auto 0;aspect-ratio:4/3;display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none}
+.reel-nav button{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;transition:opacity .2s,background .2s}
+.reel-nav button:hover,.reel-nav button:focus-visible{background:#fff;outline:2px solid var(--accent);outline-offset:2px}
+.reel-nav button[disabled]{opacity:0;pointer-events:none}
+.reel-nav svg{width:20px;height:20px}
+.reel-dots{display:flex;justify-content:center;gap:2px;margin-top:8px}
+.reel-dots button{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.reel-dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--edge);transition:background .2s,transform .2s}
+.reel-dots button[aria-current="true"]::before{background:var(--accent);transform:scale(1.25)}
 </style>
-<section class="paper wrap" id="abstract">
-  <h1><span class="t">Reproducing FACTR2 (NEXT)</span> on Hexfellow Bimanual Robot and Applications</h1>
-  <div class="authors">
-    <span><a href="https://github.com/RenoZhao19">Reno Zhao</a><sup>*</sup></span>
-    <span><a href="https://github.com/gong208">Jiangshan (Frank) Gong</a><sup>*</sup></span>
-    <span><a href="https://github.com/H-Paperbox">Zihe Liu</a><sup>*</sup></span>
+<section class="paper wrap" id="intro">
+  <h1><span class="t">FACTR HEX</span> – Reproducing FACTR&nbsp;2 on Hexfellow</h1>
+  <p class="names"><span>Reno Zhao</span><span>Jiangshan (Frank) Gong</span><span>Zihe Liu</span></p>
+  <div class="intro">
+    <p>With the Lagrangian dynamics from class, we can compute the total torque at every joint of a robot arm. But how much of that torque comes from the arm itself, and how much from an external force? Knowing the external force matters for control and for robot learning, yet dedicated force sensors are expensive.</p>
+    <p><a href="https://jasonjzliu.com/factr2/">FACTR&nbsp;2</a> proposes <b>Neural External Torque Estimation (NEXT)</b>: a neural network trained to predict the external torque on a Franka arm without any dedicated force sensor. Our project reproduces that training on our bimanual robot, the <b>Hexfellow</b>, and builds on it to realize admittance control and force-feedback teleoperation.</p>
+    <ul class="goals">
+      <li><b>NEXT on Hexfellow</b>An LSTM for each 7-DoF arm, trained on free-motion data, estimates the external force.</li>
+      <li><b>Admittance control</b>Driven by NEXT's estimate, the arm yields to an external push and returns after release.</li>
+      <li><b>Force-feedback teleoperation</b>The estimate is sent back to our leader arms, so the operator feels what the robot touches.</li>
+    </ul>
   </div>
-  <p class="cofirst"><sup>*</sup>Co-first authors</p>
-  <p class="affil">University of California, Berkeley</p>
-  <p class="venue">EECS C106A/206A Final Project, Fall 2026</p>
-  <div class="btns">
-    <a class="btn" href="https://github.com/RenoZhao19/HexFellow_MacOS_Sim/tree/teleop"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>Code</a>
-    <a class="btn" href="https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.5 12 12l8.7-4.5M12 22V12"/></svg>Leader arm CAD</a>
-    <a class="btn" href="https://github.com/gong208/hexfellow_FACTR2/tree/bimanual-leader"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Simulation check</a>
-    <a class="btn" href="#videos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Videos</a>
-    <a class="btn" href="slides/NEXT_on_Hexfellow_slides.pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg>Slides</a>
-  </div>
-  <div class="abstract">
-    <p class="label">Abstract</p>
-    <p>Force feedback and compliant control both need to know when, and how hard, a robot is touching the world. Most low-cost arms have no joint torque sensors, and the torque their motors report is dominated by gravity, friction and inertia. FACTR&nbsp;2 (CoRL 2026) showed that a small LSTM trained on about ten minutes of contact-free motion, <b>Neural External Torque Estimation (NEXT)</b>, can predict the torque an arm needs when nothing touches it; subtracting that prediction from the measured motor torque leaves the external torque.</p>
-    <p>We reproduce NEXT on the <b>Hexfellow Maver X4</b>, a mobile manipulator with two 7-DoF arms. We built two Dynamixel leader arms for teleoperation, mapped both onto the robot's control stack at 100&nbsp;Hz, added torque logging and export in the official NEXT data format, and verified the whole pipeline in MuJoCo against ground-truth contact torque before touching hardware. Trained on 8.5 minutes of simulated free motion, NEXT recovered 96–103% of 1–5.5&nbsp;Nm pushes on the first four joints when given joint position and velocity. Adding the position error q<sub>cmd</sub>&nbsp;−&nbsp;q as an input, as in the official model, made it under-report pushes by 31–49%. On ten free-motion recordings from the real robot, the same input lesson holds: the position error cuts the free-motion error from 0.82 to 0.13&nbsp;Nm, mostly by learning the firmware's control law, and hides most of a contact. Closing the loop, NEXT's estimates drive a Cartesian admittance controller in MuJoCo and a joint-space admittance controller on the real Hexfellow, with a model trained on hardware data: the arm yields to a push and returns once released. The same estimate, sent back to the leader arms, lets the operator feel the push. A known-weight test on the real robot then measured the input choice against hanging loads: the tracking-error model reports only 13–25% of the weight, q and q̇ alone are right on average but fooled by static friction, and adding each joint's last motion direction follows the true torque within 0.90&nbsp;Nm RMS.</p>
+  <div class="reel" id="videos">
+    <div class="reel-track" tabindex="0" aria-label="Videos of the real Hexfellow, scroll sideways">
+      <figure class="clip slide">
+        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/teleop_real.mp4" type="video/mp4"></video><div class="ph"><b>Video not found</b>add videos/teleop_real.mp4</div></div>
+        <figcaption>Teleoperating the Hexfellow with our leader arms.</figcaption>
+      </figure>
+      <figure class="clip slide">
+        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/force_feedback_real.mp4" type="video/mp4"></video><div class="ph"><b>Video not found</b>add videos/force_feedback_real.mp4</div></div>
+        <figcaption>Force feedback: the operator feels a push on the robot through the leader arms.</figcaption>
+      </figure>
+      <figure class="clip slide">
+        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/next_real_free.mp4" type="video/mp4"></video><div class="ph"><b>Video not found</b>add videos/next_real_free.mp4</div></div>
+        <figcaption>Collecting free-motion data to train NEXT.</figcaption>
+      </figure>
+      <figure class="clip slide">
+        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/compliance_real.mp4" type="video/mp4"></video><div class="ph"><b>Video not found</b>add videos/compliance_real.mp4</div></div>
+        <figcaption>Admittance control at a fixed point: the arm yields to a push and returns after release.</figcaption>
+      </figure>
+      <figure class="clip slide">
+        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/reach_pull_real.mp4" type="video/mp4"></video><div class="ph"><b>Video not found</b>add videos/reach_pull_real.mp4</div></div>
+        <figcaption>Admittance control along a trajectory: the arm yields to an external force, returns to its planned path and still grasps the bottle precisely.</figcaption>
+      </figure>
+    </div>
+    <div class="reel-nav">
+      <button type="button" class="prev" aria-label="Previous video" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="next" aria-label="Next video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="reel-dots"><button type="button" aria-label="Video 1 of 5" aria-current="true"></button><button type="button" aria-label="Video 2 of 5"></button><button type="button" aria-label="Video 3 of 5"></button><button type="button" aria-label="Video 4 of 5"></button><button type="button" aria-label="Video 5 of 5"></button></div>
   </div>
 </section>
 
@@ -139,49 +166,10 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 .head h2{font-size:clamp(26px,3vw,32px);font-weight:800}
 .head p{color:var(--muted);margin:12px 0 0;font-size:17px}
 h3{font-size:19px;font-weight:700;margin:0 0 10px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:0;padding:0;list-style:none}
-.step{position:relative;margin:0;padding:22px 22px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
-.step .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
-.step h3{margin:0;font-size:18px}
-.step p{margin:0;color:#34413b;font-size:15.5px}
-.tag{flex:none;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
-.tag.done{background:var(--accent-tint);color:var(--accent-ink)}
-.tag.now{background:#eceeeb;color:var(--char)}
-.tag.next{background:transparent;border:1px dashed var(--edge);color:var(--muted)}
-.intro-p{max-width:780px;margin:0 auto 36px;font-size:17px}
-.intro-p p{margin:0 0 12px}
 </style>
-<section class="sec" id="intro">
-  <div class="wrap">
-    <div class="head">
-      <h2>Giving the Hexfellow a sense of <span class="t">touch</span></h2>
-      <p>No new sensors: an estimate of the external torque on every joint, at control rate, from signals the robot already reports.</p>
-    </div>
-    <div class="intro-p">
-      <p>A motor's torque reading mixes contact with everything else the arm is doing: holding itself up, fighting gearbox friction, accelerating its links. NEXT learns that contact-free part from a few minutes of free motion, so whatever it cannot explain at run time is contact. With that signal the robot can yield when a person pushes it, the operator can feel contact through the leader arm, and demonstrations can be split into free-space and contact phases for force-aware policy learning.</p>
-      <p>Getting there on the Hexfellow took these pieces of work:</p>
-    </div>
-    <ol class="steps">
-      <li class="step"><div class="top"><h3>Build the leader arms</h3><span class="tag done">Done</span></div><p>Two 3D-printed 7-DoF arms with Dynamixel servos, read over one USB bus, and a printed adapter that mounts their torso on a lab tripod.</p></li>
-      <li class="step"><div class="top"><h3>Teleoperate the Hexfellow</h3><span class="tag done">Done</span></div><p>Map each leader joint onto the robot at 100&nbsp;Hz, in simulation and on the real robot. Following starts only when all 14 joints match their reference pose.</p></li>
-      <li class="step"><div class="top"><h3>Log NEXT training data</h3><span class="tag done">Done</span></div><p>Record joint position, velocity, motor torque and the active command at about 250&nbsp;Hz, then export to FACTR&nbsp;2's training format.</p></li>
-      <li class="step"><div class="top"><h3>Validate in simulation</h3><span class="tag done">Done</span></div><p>Train NEXT on simulated free motion and score it against MuJoCo's true external torque under known pushes.</p></li>
-      <li class="step"><div class="top"><h3>Move to the real robot</h3><span class="tag done">Done</span></div><p>Record ten free-motion episodes on the Hexfellow and train NEXT on them, one LSTM per arm with q and q̇ as inputs.</p></li>
-      <li class="step"><div class="top"><h3>Compliant control</h3><span class="tag done">Done</span></div><p>NEXT's estimated torque drives admittance control: at the hand in simulation, joint by joint on the real robot. The arm yields to a push and returns after release.</p></li>
-      <li class="step"><div class="top"><h3>Force feedback to the leader</h3><span class="tag done">Done</span></div><p>Send NEXT's estimated torque, scaled down and capped, to the leader arm's servos, so the operator feels when the robot is pushed.</p></li>
-      <li class="step"><div class="top"><h3>Test with known weights</h3><span class="tag done">Done</span></div><p>Hang known masses on the real arm and score each input variant against the torque from the arm's Jacobian.</p></li>
-      <li class="step"><div class="top"><h3>Collect data by teleoperation</h3><span class="tag done">Done</span></div><p>Drive the real Hexfellow with the leader arms to record free-motion data, the way FACTR&nbsp;2 does, alongside the scripted replays.</p></li>
-    </ol>
-  </div>
-</section>
 
 <style>
 .vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px}
-.vids.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-@media(max-width:1000px){.vids.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.vids.three{grid-template-columns:minmax(0,1fr)}}
-.vids.pair{grid-template-columns:repeat(2,minmax(0,420px));justify-content:center;gap:22px;margin-top:36px}
-@media(max-width:900px){.vids.pair{grid-template-columns:minmax(0,1fr)}}
 figure{margin:0}
 .media{position:relative;aspect-ratio:4/3;background:#0d1210;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
 .media video,.media img{width:100%;height:100%;object-fit:cover}
@@ -194,53 +182,7 @@ figure{margin:0}
 .missing video,.missing img{visibility:hidden}
 figcaption{margin-top:10px;font-size:15px;color:var(--muted)}
 figcaption strong{color:var(--ink);display:block;font-size:16px}
-.where{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;margin-bottom:6px;background:#eceeeb;color:var(--char)}
-.where.real{background:var(--accent-tint);color:var(--accent-ink);margin-top:0}
 </style>
-<section class="sec band" id="videos">
-  <div class="wrap">
-    <div class="head">
-      <h2>In simulation, then on the real <span class="t">Hexfellow</span></h2>
-      <p>Top row: leader-arm teleoperation in simulation and on the real robot, then collecting NEXT's free-motion data on the robot. Second row: NEXT's estimate against ground truth in simulation, then compliant control and force feedback on the real Hexfellow. Last row: reaching for an object while being pushed away, in simulation and on the real robot. Clips loop; use the controls to pause.</p>
-    </div>
-    <div class="vids three">
-      <figure class="clip">
-        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/leader_to_sim.mp4" type="video/mp4"></video><div class="ph"><b>Leader-arm teleoperation in simulation</b>add videos/leader_to_sim.mp4</div></div>
-        <figcaption><span class="where">Simulation</span><strong>Leader-arm teleoperation in simulation</strong>Both leader arms, mounted on the tripod, drive the two arms of the Hexfellow model in MuJoCo on the laptop, joint by joint.</figcaption>
-      </figure>
-      <figure class="clip">
-        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/teleop_real.mp4" type="video/mp4"></video><div class="ph"><b>Leader-arm teleoperation on the real Hexfellow</b>add videos/teleop_real.mp4</div></div>
-        <figcaption><span class="where real">Real robot</span><strong>Leader-arm teleoperation on the real Hexfellow</strong>Both leader arms on the tripod drive the real Hexfellow's arms joint for joint, in the SDK's position mode at about 100&nbsp;Hz.</figcaption>
-      </figure>
-      <figure class="clip">
-        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/next_real_free.mp4" type="video/mp4"></video><div class="ph"><b>Free-motion data on the real Hexfellow</b>add videos/next_real_free.mp4</div></div>
-        <figcaption><span class="where real">Real robot</span><strong>Collecting free-motion data on the real Hexfellow</strong>Both arms run scripted trajectories in the SDK's position mode with nothing touching them. Ten 62.5&nbsp;s recordings like this train NEXT's free-motion model.</figcaption>
-      </figure>
-      <figure class="clip">
-        <div class="media plain"><video muted loop playsinline controls preload="metadata"><source src="videos/push_truth_vs_est.mp4" type="video/mp4"></video><div class="ph"><b>NEXT estimate vs. ground truth</b>add videos/push_truth_vs_est.mp4</div></div>
-        <figcaption><span class="where">Simulation</span><strong>NEXT estimate vs. ground truth</strong>The robot holds still while each hand is pushed three times. The size of NEXT's estimated external joint torque (right plot) tracks MuJoCo's ground truth (left plot) on both arms. 2× speed; blue is the left arm, orange the right.</figcaption>
-      </figure>
-      <figure class="clip">
-        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/compliance_real.mp4" type="video/mp4"></video><div class="ph"><b>Compliant control on the real Hexfellow</b>add videos/compliance_real.mp4</div></div>
-        <figcaption><span class="where real">Real robot</span><strong>Compliant control on the real Hexfellow</strong>Joint-space admittance driven by NEXT trained on hardware data. Pushed or pulled by hand, each arm gives way, then returns to its pose once released; pushing one arm does not move the other.</figcaption>
-      </figure>
-      <figure class="clip">
-        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/force_feedback_real.mp4" type="video/mp4"></video><div class="ph"><b>Feeling contact through the leader arm</b>add videos/force_feedback_real.mp4</div></div>
-        <figcaption><span class="where real">Real robot</span><strong>Feeling contact through the leader arm</strong>One person teleoperates the Hexfellow with the leader arms while another pushes the robot's arm. NEXT's estimated external torque, scaled by 0.1 and capped per joint, drives the leader servos in current mode, so the operator feels the push.</figcaption>
-      </figure>
-    </div>
-    <div class="vids pair">
-      <figure class="clip">
-        <div class="media ui"><video muted loop playsinline controls preload="metadata"><source src="videos/reach_pull_sim.mp4" type="video/mp4"></video><div class="ph"><b>Reach, pulled away, come back (simulation)</b>add videos/reach_pull_sim.mp4</div></div>
-        <figcaption><span class="where">Simulation</span><strong>Reach, get pushed away, come back</strong>The robot drives to the table and reaches for a bottle. Pushed off its path, the arm yields under admittance control, then comes back, grasps the bottle and lifts it.</figcaption>
-      </figure>
-      <figure class="clip">
-        <div class="media"><video muted loop playsinline controls preload="metadata"><source src="videos/reach_pull_real.mp4" type="video/mp4"></video><div class="ph"><b>Reach, pulled away, come back (real robot)</b>add videos/reach_pull_real.mp4</div></div>
-        <figcaption><span class="where real">Real robot</span><strong>Reach, get pushed away, come back</strong>A push pauses the reach and the arm moves with the hand. After release, it returns to the saved point and resumes toward the bottle.</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
 
 <style>
 .eq{margin:0 0 40px;padding:24px clamp(18px,3vw,32px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;align-items:center;gap:14px 36px}
@@ -531,7 +473,6 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
         <h3>Setup</h3>
         <p>Left arm, joints J1–J4; wrist pushes produce under 0.1&nbsp;Nm and are not scored. Training data: 512&nbsp;s of contact-free scripted motion, each joint across its range, then multi-joint motion, slow then fast. Evaluation: 155&nbsp;s of motion with holds and 14 pushes of 6–18&nbsp;N on the forearm and wrist links, 1–5.5&nbsp;Nm peak at the joints, both while moving and while holding still.</p>
         <p class="muted">Gain is the least-squares slope of the estimate on the true external torque during pushes: 1.0 means the full push is seen.</p>
-        <p>The <a href="#videos">push-test video</a> at the top shows the estimate tracking MuJoCo's ground truth on both arms.</p>
       </div>
     </div>
 
@@ -749,6 +690,7 @@ footer p{margin:0 0 8px;max-width:80ch}
       <div>
         <h3>References</h3>
         <ul>
+          <li><a href="slides/NEXT_on_Hexfellow_slides.pdf">Our presentation slides</a><span>Showcase talk, PDF</span></li>
           <li><a href="https://jasonjzliu.com/factr2/">FACTR 2 project page</a><span>Oh, Liu, Tao et al., CoRL 2026</span></li>
           <li><a href="https://arxiv.org/abs/2606.12406">FACTR 2 paper (arXiv)</a><span>NEXT and FIRST</span></li>
           <li><a href="https://github.com/ZiWang1105/hexfellow-deploy-106">hexfellow-deploy</a><span>The Hexfellow runtime, IK and simulator we built on</span></li>
@@ -831,6 +773,22 @@ footer p{margin:0 0 8px;max-width:80ch}
     if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
   }), {threshold: 0.35});
   document.querySelectorAll('.clip video').forEach(v => clipObs.observe(v));
+
+  // ---------- Video reel: one clip at a time, sideways scroll ----------
+  const track = document.querySelector('.reel-track');
+  if (track) {
+    const slides = [...track.children], dots = [...document.querySelectorAll('.reel-dots button')];
+    const prev = document.querySelector('.reel-nav .prev'), next = document.querySelector('.reel-nav .next');
+    const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const at = () => slides.reduce((best, sl, i) => Math.abs(sl.offsetLeft - track.scrollLeft) < Math.abs(slides[best].offsetLeft - track.scrollLeft) ? i : best, 0);
+    const go = i => track.scrollTo({left: slides[Math.max(0, Math.min(slides.length - 1, i))].offsetLeft, behavior: calm ? 'auto' : 'smooth'});
+    const mark = () => { const i = at(); dots.forEach((d, k) => k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')); prev.disabled = i === 0; next.disabled = i === slides.length - 1; };
+    track.addEventListener('scroll', mark, {passive: true});
+    prev.addEventListener('click', () => go(at() - 1));
+    next.addEventListener('click', () => go(at() + 1));
+    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+    mark();
+  }
 
   // ---------- Copy buttons ----------
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {

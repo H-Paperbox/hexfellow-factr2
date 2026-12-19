@@ -1,6 +1,6 @@
-# NEXT on Hexfellow: project website
+# FACTR HEX: project website
 
-Website for our EECS C106A/206A final project (UC Berkeley, Fall 2026): reproducing FACTR 2's NEXT external torque estimator on the Hexfellow Maver X4.
+Website for our EECS C106A/206A final project (UC Berkeley, Fall 2026): FACTR HEX, reproducing FACTR 2's NEXT external torque estimator on the Hexfellow Maver X4. The icon is `images/factr_hex_icon.svg` (PNG copy beside it).
 
 Live site, once GitHub Pages is on: https://h-paperbox.github.io/hexfellow-factr2/
 
@@ -26,14 +26,14 @@ A missing file shows a striped placeholder with its file name, so the page alway
 | File | What | Notes |
 |---|---|---|
 | `videos/hero.mp4` | Full-screen background on open | added: robot clip, then three teleop clips side by side, 9.8 s |
-| `videos/push_truth_vs_est.mp4` | Videos, row 1 left: NEXT estimate vs. ground truth (sim) | added |
-| `videos/next_real_free.mp4` | Videos, row 1 right: free-motion data collection on the real Hexfellow | added |
-| `videos/leader_to_sim.mp4` | Videos, row 2 left: leader-arm teleop in simulation | added |
-| `videos/teleop_real.mp4` | Videos, row 2 right: leader-arm teleop on the real Hexfellow | added |
-| `videos/force_feedback_real.mp4` | Videos, row 3 left: teleop with force feedback to the leader arm | 4:3 works best |
-| `videos/compliance_real.mp4` | Videos, row 3 right: compliant control on the real Hexfellow | added |
-| `videos/reach_pull_sim.mp4` | Videos, last row left: reach for an object, pushed away, come back (sim) | 4:3 works best |
-| `videos/reach_pull_real.mp4` | Videos, last row right: the same on the real Hexfellow | 4:3 works best |
+| `videos/push_truth_vs_est.mp4` | NEXT estimate vs. ground truth (sim); not shown on the page at the moment | added |
+| `videos/next_real_free.mp4` | Introduction video reel, clip 3: free-motion data collection on the real Hexfellow | added |
+| `videos/leader_to_sim.mp4` | Leader-arm teleop in simulation; not shown on the page at the moment | added |
+| `videos/teleop_real.mp4` | Introduction video reel, clip 1: leader-arm teleop on the real Hexfellow | added |
+| `videos/force_feedback_real.mp4` | Introduction video reel, clip 2: teleop with force feedback to the leader arm | 4:3 works best |
+| `videos/compliance_real.mp4` | Introduction video reel, clip 4: admittance control at a fixed point on the real Hexfellow | added |
+| `videos/reach_pull_sim.mp4` | Reach for an object, pushed away, come back (sim); not shown on the page at the moment | 4:3 works best |
+| `videos/reach_pull_real.mp4` | Introduction video reel, clip 5: admittance control along a trajectory (reach for the bottle) on the real Hexfellow | 4:3 works best |
 | `videos/compliance_trajectory.mp4` | Results, Closing the loop: tracking a line | added |
 | `videos/compliance_fixed_goal.mp4` | Results, Closing the loop: holding a fixed goal | screen recording, any aspect (letterboxed) |
 | (link) | Tripod mount | linked to Reno's repo, branch Add-tripod-mount: https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design/tree/Add-tripod-mount/Tripod_mount |

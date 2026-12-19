@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="FACTR HEX">
+  <defs>
+    <path id="jaw" d="M27 8Q30 8 30 11V15Q30 18 27 18H22Q20.9 18 20.25 19L13.3 30.4Q12.4 32 13.3 33.6L20.25 45Q20.9 46 22 46H27Q30 46 30 49V53Q30 56 27 56H19Q16.5 56 15.1 53.6L7 40H3Q0 40 0 37V27Q0 24 3 24H7L15.1 10.4Q16.5 8 19 8Z"/>
+  </defs>
+  <use id="left" xlink:href="#jaw" fill="#ffffff"/>
+  <use id="right" xlink:href="#jaw" transform="translate(64 0) scale(-1 1)" fill="#ffffff"/>
+  <path id="object" fill="#ff4d00" d="M31 21.27Q32 20.69 33 21.27L41 25.89Q42 26.47 42 27.62V36.38Q42 37.53 41 38.11L33 42.73Q32 43.31 31 42.73L23 38.11Q22 37.53 22 36.38V27.62Q22 26.47 23 25.89Z"/>
+</svg>

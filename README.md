@@ -21,19 +21,19 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 
 ## Page structure
 
-The four project sections are Introduction (`#intro`), Design (`#design`), Implementation (`#implementation`) and Results (`#results`). The team and reference links follow the results. Each topic has a stable anchor in `index.html`. The introduction can be edited independently of the design topics.
+The introduction (`#intro`) links to the estimator and its two applications. Seven topics follow the experiments across Design (`#design`, 01–02), Implementation (`#implementation`, 03–04) and Results (`#results`, 05–07). Each control diagram appears next to its hardware test. The final sections are Conclusion (`#conclusion`), Team (`#team`) and Materials (`#materials`). Existing topic anchors work in `index.html`.
 
-### Adding the three control diagrams
+### Control diagrams
 
-The three control figures show the signal path in text while the diagrams are being prepared. Save each graph under `images/`, find the corresponding figure in `index.html` and replace only its `<ol>…</ol>` with the image. Keep the figure ID and supply alt text describing the signals.
+Each diagram is an editable, standalone SVG. Select a figure on the page to zoom in or open the original SVG. The links between topics stay in the HTML captions.
 
-| Design topic | Figure ID | Suggested file |
+| Section | File | Signal path |
 |---|---|---|
-| External force estimator | `estimator-graph` | `images/estimator.svg` |
-| Force feedback | `feedback-graph` | `images/feedback.svg` |
-| Compliant controller | `compliance-graph` | `images/compliance.svg` |
+| 05 · External torque estimator | [estimator.svg](images/estimator.svg) | Motor torque minus predicted free torque gives the residual. The external torque on the robot is the startup bias minus that residual. |
+| 06 · Force feedback | [feedback.svg](images/feedback.svg) | The leader sends position commands to the robot. Its servos return the scaled and limited torque from 05 to the operator. |
+| 07 · Admittance control | [compliance.svg](images/compliance.svg) | The fixed-goal view shows the joint model. The bottle reach shows one admittance block with a separate pause and resume signal to the planner. |
 
-PNG files work as well. The image scales to the full article width and retains its aspect ratio.
+Teal arrows carry joint measurements. Orange arrows carry the same estimated external joint torque from 05 into either application. Dashed arrows mark startup sampling or control of path progress.
 
 ## Media by section
 
@@ -41,15 +41,15 @@ PNG files work as well. The image scales to the full article width and retains i
 |---|---|
 | Header | `videos/hero.mp4`, `images/hero_poster.jpg` |
 | Introduction | Five clips from Implementation and Results show teleoperation, force feedback, data collection, fixed-point compliance and the reaching task. |
-| Design · Leader arms | `images/leader_cad.png` from the [leader CAD project](https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design) (`Images/Bimanual_symmetric_overview.png`) |
 | Design · Simulation | `videos/leader_to_sim.mp4`, `videos/push_truth_vs_est.mp4` |
-| Design · Control panel | `images/panel_connection.webp`, `panel_trajectory.webp`, `panel_teleop.webp`, `panel_compliance.webp`, `panel_grasp.webp`: screenshots of the five panel pages, shown one at a time |
-| Design · Compliant controller | `videos/compliance_trajectory.mp4` in the expandable simulation notes |
+| Implementation · Leader arms | `images/leader_cad.png` from the [leader CAD project](https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design) (`Images/Bimanual_symmetric_overview.png`) |
 | Implementation · 3D printing | `images/leader_arms_tripod.jpg`, `images/leader_left_reference.jpg` |
+| Implementation · Control panel | Five zoomable screenshots in the panel gallery. `images/panel_connection.webp`, `images/panel_trajectory.webp`, `images/panel_teleop.webp`, `images/panel_compliance.webp`, `images/panel_grasp.webp` |
 | Implementation · Teleoperation and training | `videos/teleop_real.mp4`, `videos/next_real_free.mp4` |
-| Results · External force estimate | `videos/teleop_in_contact.mp4` (camera clip over the estimated torque of the right arm, 8:7) |
-| Results · Feedback and stationary sensing | `videos/force_feedback_real.mp4`, `videos/next_monitor_push.mp4` (camera clip over the estimated torque of each arm, 8:7), `images/weight_truth_vs_estimate.png` |
+| Results · External torque | `videos/teleop_in_contact.mp4` (pushing a box) and `videos/next_monitor_push.mp4` (stationary sensing) each pair camera footage with a synchronized torque plot. `images/weight_truth_vs_estimate.png` compares known loads. |
+| Results · Force feedback | `videos/force_feedback_real.mp4` |
 | Results · Admittance | `videos/compliance_real.mp4`, `videos/reach_pull_sim.mp4`, `videos/reach_pull_real.mp4` |
+| Results · Compliant controller | `videos/compliance_trajectory.mp4` in the expandable simulation notes |
 
 ### Compress videos before committing
 

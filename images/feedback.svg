@@ -1,0 +1,124 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 514" width="1000" height="514" role="img" aria-labelledby="name desc">
+<title id="name">Leader force feedback</title>
+<desc id="desc">The operator moves the leader and its measured angles set position references for Hexfellow. A push on the robot changes measured joint signals. Estimator 05 produces external torque. A speed-dependent deadband, low-pass filter, gain and limits produce leader torque. The driver converts it to servo current, so the operator feels contact.</desc>
+<defs>
+  <style>
+    text {font-family: "Helvetica Neue", Arial, sans-serif; fill:#1c2525; text-anchor:middle}
+    .title {font-weight:700;font-size:29px;letter-spacing:-.6px}
+    .section {font-size:24px;font-weight:700;letter-spacing:-.3px}
+    .label {font-size:22px;font-weight:650}
+    .small {font-size:19px;fill:#4b5958}
+    .tag {font-size:18px;font-weight:700;letter-spacing:1px}
+    .notation {color:#1c2525;fill:currentColor}
+    .notation text {fill:inherit;text-anchor:start}
+    .notation.teal {color:#126371}
+    .notation.orange {color:#b83904}
+    .math {font:italic 27px "STIXGeneral","Times New Roman",serif}
+    .sub {font-size:18px;font-style:normal}
+    .equation {font-size:30px}
+    .teal {fill:#126371}
+    .orange {fill:#b83904}
+    .white {fill:#fff}
+    .compact {font-size:20px;font-weight:650}
+    .flow {fill:none;stroke-linejoin:round;stroke-width:2.55}
+    .block {fill:#fff;stroke:#687575;stroke-width:1.8}
+    .robot {fill:#e9f5f5;stroke:#257681;stroke-width:1.8}
+    .estimate {fill:#fff1e8;stroke:#dd5518;stroke-width:1.9}
+    .target {fill:#f3f6f5;stroke:#a5b2af;stroke-width:1.6}
+    .group {fill:#f4f6f5;stroke:#a1afac;stroke-width:1.6;stroke-dasharray:6 5}
+    .dark {fill:#293a39;stroke:#293a39;stroke-width:2}
+    .left {text-anchor:start}
+  </style>
+  <marker id="ink" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#2e3939" d="M0 0 12 6 0 12Z"/></marker>
+  <marker id="data" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#136b76" d="M0 0 12 6 0 12Z"/></marker>
+  <marker id="torque" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#cf430c" d="M0 0 12 6 0 12Z"/></marker>
+  <marker id="soft" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#667674" d="M0 0 12 6 0 12Z"/></marker>
+  <!-- STIX italic outlines with fixed accents. The baseline is y=0. -->
+  <g id="q-dot">
+    <path d="M14.52 -12.84L12.33 -12.84L11.85 -11.37C11.55 -12.72 10.77 -13.23 9.54 -13.23C5.43 -13.23 0.75 -7.89 0.75 -3.15C0.75 -1.02 1.86 0.33 3.75 0.33C6.06 0.33 7.59 -0.78 9.99 -4.59L7.29 4.11C6.96 5.22 6.45 5.67 4.56 5.79L4.56 6.27L11.67 6.27L11.67 5.79L11.22 5.79C10.11 5.79 9.51 5.43 9.51 4.86C9.51 4.77 9.54 4.65 9.57 4.53ZM11.4 -10.77C11.4 -8.28 9.42 -4.11 7.38 -2.34C6.6 -1.65 5.67 -1.26 4.92 -1.26C3.81 -1.26 3.33 -2.16 3.33 -3.57C3.33 -6.06 4.8 -9.15 6.84 -11.1C7.8 -12 8.76 -12.57 9.63 -12.57C10.62 -12.57 11.4 -11.76 11.4 -10.77Z"/>
+    <circle cx="7.65" cy="-17.8" r="2"/>
+  </g>
+  <g id="tau-hat">
+    <path d="M12.78 -12.84L6.24 -12.84C3.24 -12.84 1.17 -9.93 0.36 -7.98L0.84 -7.98C1.71 -9.54 3.09 -10.62 4.71 -10.62L6.54 -10.62C5.13 -7.53 3.6 -3.99 3.6 -1.8C3.6 -0.51 4.11 0.33 5.52 0.33C7.44 0.33 9.18 -1.68 9.87 -4.02L9.39 -4.02C8.88 -2.94 7.89 -1.95 7.14 -1.95C6.36 -1.95 6.06 -2.58 6.06 -3.48C6.06 -3.9 6.06 -5.85 8.16 -10.62L12.15 -10.62Z"/>
+    <path d="M1.4 -16.1 6.6 -19.25 11.8 -16.1" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</defs>
+<rect width="1000" height="514" fill="#fff"/>
+<!-- Figure title and signal key -->
+<g>
+  <rect x="28" y="24" width="46" height="35" rx="6" fill="#c94008"/>
+  <text x="51" y="48" class="tag white">06</text>
+  <text x="90" y="51" class="title left">Leader force feedback</text>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M576 42h34"/>
+  <text x="622" y="49" class="small teal left">Joint data</text>
+  <path class="flow" stroke="#cf430c" marker-end="url(#torque)" d="M743 42h34"/>
+  <text x="789" y="49" class="small orange left">Contact torque</text>
+  <path d="M28 81H972" stroke="#d9e0dd" stroke-width="1.6"/>
+</g>
+<!-- Motion travels from the operator to the robot -->
+<g>
+  <rect class="block" x="28" y="155" width="130" height="86" rx="10"/>
+  <text x="93" y="206" class="label">Operator</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M158 177H248"/>
+  <text x="204" y="163" class="small ">Motion</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M249 219H159"/>
+  <text x="204" y="248" class="small ">Torque</text>
+  <rect class="block" x="249" y="155" width="176" height="86" rx="10"/>
+  <text x="337" y="195" class="label">Leader arm</text>
+  <text x="337" y="221" class="small ">Dynamixel</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M425 198H509"/>
+  <text x="467" y="182" class="math ">q<tspan class="sub" dy="6">L</tspan><tspan dy="-6">&#x200B;</tspan></text>
+  <rect class="block" x="510" y="155" width="184" height="86" rx="10"/>
+  <text x="602" y="195" class="label">Joint mapping</text>
+  <text x="602" y="221" class="small ">Position limits</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M694 198H781"/>
+  <text x="738" y="182" class="math ">q<tspan class="sub" dy="6">ref</tspan><tspan dy="-6">&#x200B;</tspan></text>
+  <rect class="robot" x="782" y="155" width="190" height="86" rx="10"/>
+  <text x="877" y="195" class="label">Hexfellow</text>
+  <text x="877" y="221" class="small ">Position servos</text>
+  <text x="877" y="107" class="small ">Human push</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M877 118v36"/>
+</g>
+<!-- Measured robot signals go to the estimator and the speed-dependent deadband -->
+<g>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M877 241 V357"/>
+  <g class="notation teal" transform="translate(752 308)" aria-label="Position, velocity and motor torque">
+    <text x="0" y="0" class="math">q,</text>
+    <use xlink:href="#q-dot" transform="translate(27 0) scale(.9)"/>
+    <text x="41" y="0" class="math">, τ</text>
+    <text x="66" y="6" class="math sub">motor</text>
+  </g>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M877 272H603V343"/>
+  <circle cx="877" cy="272" r="4.8" fill="#136b76"/>
+  <g class="notation teal" transform="translate(634 312)" aria-label="Joint speed">
+    <path d="M-11 -19h1.45V5h-1.45ZM9.55 -19H11V5H9.55Z"/>
+    <use xlink:href="#q-dot" transform="translate(-6.75 0) scale(.9)"/>
+  </g>
+  <rect class="estimate" x="782" y="358" width="190" height="84" rx="10"/>
+  <text x="877" y="394" class="tag orange">05 · NEXT</text>
+  <text x="877" y="421" class="label orange">Estimator</text>
+</g>
+<!-- Contact returns through the leader servos -->
+<g>
+  <path class="flow" stroke="#cf430c" marker-end="url(#torque)" d="M782 400H707"/>
+  <g class="notation orange" transform="translate(728 383)" aria-label="Estimated external torque">
+    <use xlink:href="#tau-hat" transform="translate(0 0) scale(.9)"/>
+    <text x="12" y="6" class="math sub">ext</text>
+  </g>
+  <rect class="block" x="490" y="344" width="216" height="112" rx="10"/>
+  <text x="598" y="378" class="label">Feedback law</text>
+  <text x="598" y="406" class="small ">Deadband → filter</text>
+  <text x="598" y="432" class="small ">Gain ×0.1 → limit</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M490 400H433"/>
+  <text x="461" y="383" class="math ">τ<tspan class="sub" dy="6">L</tspan><tspan dy="-6">&#x200B;</tspan></text>
+  <rect class="block" x="242" y="357" width="190" height="86" rx="10"/>
+  <text x="337" y="397" class="label">Servo drive</text>
+  <text x="337" y="423" class="small ">Torque to current</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M337 357V242"/>
+  <text x="359" y="306" class="math ">i<tspan class="sub" dy="6">L</tspan><tspan dy="-6">&#x200B;</tspan></text>
+</g>
+<!-- Torque shaping sequence -->
+<g>
+  <text x="500" y="493" class="small ">The operator moves the leader arm and feels the robot’s contact through the same handle.</text>
+</g>
+</svg>

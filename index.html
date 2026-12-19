@@ -76,17 +76,28 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 .nav .wrap{display:flex;align-items:center;gap:20px;height:56px;max-width:1240px}
 .nav .home{font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .nav .home img{width:28px;height:28px}
-.nav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.nav .links{position:relative;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
 .nav .links::-webkit-scrollbar{display:none}
 .nav .links a{flex:none;text-decoration:none;color:var(--muted);font-size:14.5px;font-weight:500;padding:8px 10px;border-radius:8px}
-.nav .links a:hover,.nav .links a.on{color:var(--accent-ink);background:var(--accent-tint)}
-@media(max-width:600px){.nav .home{display:none}.nav .links{margin-left:0}}
+.nav .links a:hover,.nav .links a[aria-current]{color:var(--accent-ink);background:var(--accent-tint)}
+@media(max-width:820px){.nav .home{display:none}.nav .links{margin-inline:auto}}
+@media(max-width:610px){
+  .nav .wrap{padding-inline:10px}
+  .nav .links{width:100%;justify-content:space-between}
+  .nav .links a{padding:10px 5px;font-size:clamp(12px,3.5vw,14px)}
+  .nav .links .extra{display:none}
+}
 </style>
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
     <a class="home" href="#top"><img src="images/factr_hex_icon.svg" alt="" width="28" height="28"><span>FACTR <span class="t">HEX</span></span></a>
     <div class="links">
-      <a href="#intro">Introduction</a><a href="#leader">Leader arms</a><a href="#design">Model design</a><a href="#results">Results</a><a href="#demos">Demos</a><a href="#conclusion">Conclusion</a><a href="#team">Team</a><a href="#materials">Materials</a>
+      <a href="#intro">Introduction</a>
+      <a href="#design">Design</a>
+      <a href="#implementation">Implementation</a>
+      <a href="#results">Results</a>
+      <a class="extra" href="#team">Team</a>
+      <a class="extra" href="#materials">Materials</a>
     </div>
   </div>
 </nav>
@@ -116,6 +127,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 .reel-dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--edge);transition:background .2s,transform .2s}
 .reel-dots button[aria-current="true"]::before{background:var(--accent);transform:scale(1.25)}
 </style>
+<main>
 <section class="paper wrap" id="intro">
   <h1><span class="t">FACTR HEX</span> – Reproducing FACTR&nbsp;2 on Hexfellow</h1>
   <p class="names"><span>Reno Zhao</span><span>Jiangshan (Frank) Gong</span><span>Zihe Liu</span></p>
@@ -169,7 +181,6 @@ h3{font-size:19px;font-weight:700;margin:0 0 10px}
 </style>
 
 <style>
-.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:26px}
 figure{margin:0}
 .media{position:relative;aspect-ratio:4/3;background:#0d1210;border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
 .media video,.media img{width:100%;height:100%;object-fit:cover}
@@ -180,194 +191,101 @@ figure{margin:0}
 .missing{background:transparent;box-shadow:none}
 .missing .ph{display:grid}
 .missing video,.missing img{visibility:hidden}
-figcaption{margin-top:10px;font-size:15px;color:var(--muted)}
-figcaption strong{color:var(--ink);display:block;font-size:16px}
-</style>
-
-<style>
-.eq{margin:0 0 40px;padding:24px clamp(18px,3vw,32px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;align-items:center;gap:14px 36px}
-.eq .f{font-size:clamp(26px,3.6vw,38px);font-weight:700;white-space:nowrap}
-.eq p{margin:0;max-width:52ch;color:#34413b}
-.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px;margin:0 0 44px;padding:0;list-style:none}
-.crit li{margin:0;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-.crit b{display:block;font-size:16.5px;margin-bottom:4px}
-.crit span{color:#34413b;font-size:15.5px}
-.trade{width:100%;border-collapse:collapse;font-size:15.5px}
-.trade th,.trade td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line)}
-.trade th{color:var(--muted);font-weight:600;font-size:14px}
-.trade td:first-child{font-weight:700;width:20%}
-@media(max-width:600px){.trade{font-size:14.5px}.trade thead{display:none}.trade tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.trade td{border:0;padding:3px 0;width:auto!important}.trade td::before{content:attr(data-l);display:block;color:var(--muted);font-size:13px;font-weight:600}}
-</style>
-<section class="sec" id="leader">
-  <div class="wrap">
-    <div class="head">
-      <h2>From <span class="t">leader arm</span> to torque estimate</h2>
-      <p>Two leader arms on a tripod, the Hexfellow's own controller, and a recording path that turns every teleop session into NEXT training data.</p>
-    </div>
-
-    <div class="hw">
-      <div class="hwphotos">
-        <figure>
-          <div class="photo"><img src="images/leader_left_reference.jpg" alt="Left leader arm hanging in its reference pose at the edge of a desk"></div>
-          <figcaption>The left leader arm in its hanging reference pose, which the software records as [90,&nbsp;90,&nbsp;90,&nbsp;0,&nbsp;0,&nbsp;0,&nbsp;0]° before following starts.</figcaption>
-        </figure>
-        <figure>
-          <div class="photo"><img src="images/leader_arms_tripod.jpg" alt="Both 3D-printed leader arms and their torso mounted on a camera tripod"></div>
-          <figcaption>Both leader arms and the printed torso on a lab tripod, as used for teleoperation.</figcaption>
-        </figure>
-      </div>
-      <div>
-        <h3>Hardware</h3>
-        <p><b>Follower.</b> The Hexfellow Maver X4: a swerve-drive base, a lift, two 7-DoF arms with GP80 grippers and a ZED&nbsp;2i head camera. Its motors report position, velocity and torque, which is all NEXT needs.</p>
-        <p><b>Leader arms.</b> Two 3D-printed 7-DoF arms (CAD by Reno Zhao) at 65% of the Hexfellow's scale, with its joint layout and shoulder spacing, so each leader joint maps to one robot joint. They are read over one U2D2 bus at 1&nbsp;Mbps, Dynamixel Protocol&nbsp;2.0. The software only pings and reads the servos; it never changes their settings or moves them. The left arm uses IDs 1–7 and the right arm 11–17; IDs 8 and 18 are grip triggers.</p>
-        <p><b>Tripod mount.</b> A PETG adapter, 59&nbsp;×&nbsp;56&nbsp;×&nbsp;73&nbsp;mm, replaces the aluminium mast: a 40.3&nbsp;mm square plug locked by the torso's upper M6 crossbolt on top, three slots that straddle the tripod's casting lobes below, held by the tripod's own knob. <a href="https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design/tree/Add-tripod-mount/Tripod_mount">STL and CAD source</a>.</p>
-        <table class="parts">
-          <thead><tr><th>Part</th><th class="n">Qty</th></tr></thead>
-          <tbody>
-            <tr><td>Hexfellow Maver X4 mobile manipulator (lab)</td><td class="n">1</td></tr>
-            <tr><td>Dynamixel XM430-W210, shoulder joints J1–J2</td><td class="n">2 per arm</td></tr>
-            <tr><td>Dynamixel XC330-T288, joints J3–J7</td><td class="n">5 per arm</td></tr>
-            <tr><td>ROBOTIS U2D2 USB interface</td><td class="n">1</td></tr>
-            <tr><td>3D-printed leader arm links and torso</td><td class="n">1 set</td></tr>
-            <tr><td>Camera tripod with the pan head removed (lab)</td><td class="n">1</td></tr>
-            <tr><td>Printed PETG torso adapter, M6×65 bolt, M5 knob screw</td><td class="n">1</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <h3>Software, step by step</h3>
-    <div class="routes">
-      <div class="route" style="--c:var(--char)">
-        <h3><i></i>Teleoperation loop</h3>
-        <ol>
-          <li><b>Read the leaders</b><span>SYNC_READ raw servo counts from 14 joints, then map them to joint angles with each arm's saved reference pose and direction signs. Right-arm angles mirror the left through the signs (−,+,−,+,−,+,−).</span></li>
-          <li><b>Start-pose gate</b><span>Following starts only once all 14 joints are within ±5° of their references for 0.3&nbsp;s. Space holds, Enter resumes.</span></li>
-          <li><b>MIT command</b><span>The latest angles become position targets at 100&nbsp;Hz, with per-joint kp and kd and a gravity-compensation feedforward.</span></li>
-          <li><b>Backend and device</b><span>The backend checks every command and every feedback sample, then sends it to MuJoCo or, on the robot, to the SDK's native position mode through a gate with tracking, speed and feedback-freshness checks and a stop sequence. A web control panel connects the robot and runs teleoperation and the compliance demo.</span></li>
-        </ol>
-      </div>
-      <div class="route" style="--c:var(--accent)">
-        <h3><i></i>NEXT data path</h3>
-        <ol>
-          <li><b>Log</b><span>Each feedback sample, about 250&nbsp;Hz: q, q̇, motor torque and the active command (q<sub>cmd</sub>, q̇<sub>cmd</sub>, τ<sub>ff</sub>, kp, kd). In simulation we also log the true external torque; on the robot, q, q̇ and SDK effort at 100&nbsp;Hz.</span></li>
-          <li><b>Export</b><span>Resample to 100&nbsp;Hz, split episodes at gaps, drop any contact for training data, and write the factr2_next H5 layout.</span></li>
-          <li><b>Train</b><span>In simulation, the official factr2_next LSTM: 2 layers of 128, a 256 head, 50-step history. On hardware data, one such LSTM per arm with only q and q̇ as inputs, AdamW at 10<sup>−3</sup>.</span></li>
-          <li><b>Estimate</b><span>τ<sub>ext</sub> = τ<sub>m</sub> − τ̂<sub>free</sub>, minus a bias frozen while the arm is still at startup; scored against ground truth in simulation.</span></li>
-          <li><b>Compliant control</b><span>In MuJoCo, a Cartesian admittance controller moves a compliant hand target (<a href="#howcomp">step by step in Demos</a>). On the robot, a spring–damper on every joint moves that joint's position reference. Either way the arm gives way to a push and returns after release.</span></li>
-        </ol>
-      </div>
-    </div>
-
-    <div class="copyrow"><h3>Reproduce the simulation check</h3><button class="copy" type="button" data-copy="cmds">Copy</button></div>
-    <pre id="cmds"><code># Free-motion training data: scripted protocol, both arms, no hardware
-bash scripts/leader.sh simulate --trajectory coverage --seed 0 --leader-mode position --arms both --headless --record-next
-# Evaluation data: motion with holds plus seeded 6-18 N pushes
-bash scripts/leader.sh simulate --trajectory mixed --seed 10 --push-test --leader-mode position --arms both --headless --record-next
-
-E=".venv/bin/python -m hexfellow_deploy.next_export"
-$E runs/leader_arm/&lt;coverage runs&gt; -o data/train.h5 --max-external-nm 0.5
-$E runs/leader_arm/&lt;coverage runs&gt; -o data/train_nocmd.h5 --max-external-nm 0.5 --zero-command-input
-$E runs/leader_arm/&lt;push run&gt; -o data/eval_push.h5
-# Train each file with factr2_next's train.py, then score both models:
-python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output eval \
-  --model with_cmd=runs/&lt;run&gt; --model no_cmd=runs/&lt;run&gt;</code></pre>
-  </div>
-</section>
-<section class="sec band" id="design">
-  <div class="wrap">
-    <div class="head">
-      <h2>NEXT runs <span class="t">beside</span> the controller, not inside it</h2>
-      <p>The robot's existing controller stays in charge. NEXT records and learns offline, so nothing we build can move the arm until it has been checked against ground truth. Below: the data we train it on and the model inputs we compared.</p>
-    </div>
-    <div class="eq">
-      <div class="f">τ<sub class="t">ext</sub> = τ<sub>m</sub> − <span class="b">τ̂<sub>free</sub></span>(q, q̇)</div>
-      <p>Measured motor torque minus the LSTM's prediction of the torque needed in free motion. Anything left over is contact.</p>
-    </div>
-    <h3>Design criteria</h3>
-    <ul class="crit">
-      <li><b>No new sensors</b><span>Use only joint positions, velocities, motor torque and the commands the robot already has.</span></li>
-      <li><b>Both arms, by hand</b><span>Collect free-motion and task data on both 7-DoF arms through intuitive teleoperation.</span></li>
-      <li><b>Safe by construction</b><span>Estimation never feeds back into control until it is validated; the follower only starts when the leader matches its pose.</span></li>
-      <li><b>Checkable without hardware</b><span>Every step runs in MuJoCo, where the true external torque is known.</span></li>
-    </ul>
-    <div class="rblock">
-      <h3><span class="n">1</span>Data: three sources of free motion</h3>
-      <div class="realgrid">
-        <div class="rcard"><b>Simulation</b><p>512&nbsp;s of scripted motion in MuJoCo, where the true external torque is known, so every estimate can be scored against it.</p></div>
-        <div class="rcard"><b>Robot, scripted replays</b><p>Trajectories replayed in the SDK's position mode with nothing touching the arms: safe and repeatable. Ten 62.5&nbsp;s recordings trained the first hardware models.</p></div>
-        <div class="rcard"><b>Robot, leader-arm teleoperation</b><p>Driving the robot with the leader arms, the way FACTR&nbsp;2 collects its free-motion data, for motion closer to real use.</p></div>
-      </div>
-    </div>
-
-    <div class="rblock">
-      <h3><span class="n">2</span>Models: which inputs?</h3>
-      <div class="mx"><span class="f">τ<sub>ext</sub> ≈ τ<sub>m</sub> − f<sub>θ</sub>(x<sub>t−H:t</sub>)</span><span>f<sub>θ</sub>: one LSTM per arm, trained on contact-free motion only; H = 0.5&nbsp;s of history</span></div>
-      <div class="realgrid">
-        <div class="rcard mcard"><b>qv</b><p class="m">x = [q, q̇]</p><p>The plain choice.</p></div>
-        <div class="rcard mcard"><b>qv_te</b><p class="m">x = [q, q̇, q − q<sub>cmd</sub>]</p><p>As in the official model. In position mode, τ<sub>m</sub> ≈ K<sub>p</sub>(q<sub>cmd</sub> − q).</p></div>
-        <div class="rcard mcard"><b>qv_dir</b><p class="m">x = [q, q̇, sgn(Δq<sub>last</sub>)]</p><p>Which side of its friction band each joint stopped on.</p></div>
-      </div>
-    </div>
-
-    <h3 style="margin-top:48px">Choices and trade-offs</h3>
-    <div class="scroll">
-      <table class="trade">
-        <thead><tr><th>Decision</th><th>What we chose</th><th>Trade-off</th></tr></thead>
-        <tbody>
-          <tr><td data-l="Decision">Where to validate first</td><td data-l="What we chose">Simulation, scoring the estimate against MuJoCo's true external torque, on our mentor's advice.</td><td data-l="Trade-off">Exact ground truth, but the simulated motor is an ideal PD law with no friction or current limits, so sim proves the pipeline, not the motor model.</td></tr>
-          <tr><td data-l="Decision">Teleop interface</td><td data-l="What we chose">Joint-by-joint leader arms whose angles become position targets at 100&nbsp;Hz: MIT targets in simulation, the SDK's native position mode on the robot.</td><td data-l="Trade-off">Low latency and intuitive, but targets can step between samples; the QP mode (20&nbsp;Hz) smooths them at the cost of lag. The actuator still checks range, speed, feedback freshness and effort.</td></tr>
-          <tr><td data-l="Decision">Model inputs</td><td data-l="What we chose">Tested the official inputs [q, q̇, q<sub>cmd</sub>−q] against [q, q̇] alone.</td><td data-l="Trade-off">The position error makes free motion look far better (0.82 → 0.13&nbsp;Nm on hardware data), but during a push the position-control term already carries part of the force, so the model explains the push away: it keeps 51–69% of a push in simulation and 31–38% in a counterfactual test on hardware data.</td></tr>
-          <tr><td data-l="Decision">Logging</td><td data-l="What we chose">Log every feedback sample (about 250&nbsp;Hz) in the backend; resample to 100&nbsp;Hz offline by holding the latest sample.</td><td data-l="Trade-off">Every exported row is one real, consistent sample, and recording is off by default and never touches control. Costs disk space and an export step.</td></tr>
-          <tr><td data-l="Decision">Free-motion data</td><td data-l="What we chose">In simulation, scripted sweeps around a home pose, collision-checked with 1.5&nbsp;cm clearance. On the robot, ten 62.5&nbsp;s scripted episodes replayed in position mode.</td><td data-l="Trade-off">At the teleop reference the grippers hang 2&nbsp;cm from the torso; naive motion hit it with 55&nbsp;Nm. The safe home pose covers less of the workspace.</td></tr>
-          <tr><td data-l="Decision">Admittance on the robot</td><td data-l="What we chose">Joint space: every joint of the yielding arm gets its own virtual spring, damper and mass, sent as a position reference.</td><td data-l="Trade-off">No inverse-kinematics step can fail when a hand moves the arm quickly, which stopped every session of the Cartesian version on the robot. The give is set per joint rather than at the hand, and the deadband (up to 3&nbsp;Nm) ignores light touches.</td></tr>
-          <tr><td data-l="Decision">Leader mount</td><td data-l="What we chose">A printed adapter that seats the leader torso on a lab camera tripod.</td><td data-l="Trade-off">Portable and quick to set up next to the robot, but less stiff than the original aluminium mast and table foot.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<style>
-.hw{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px;align-items:start;margin-bottom:56px}
-.hw .photo{border-radius:12px;overflow:hidden;aspect-ratio:3/4;background:var(--band);box-shadow:var(--shadow)}
-.hw .photo img{width:100%;height:100%;object-fit:cover}
-.hwphotos{display:grid;gap:24px}
-.hwphotos figure{margin:0}
-@media(max-width:820px){.hw{grid-template-columns:minmax(0,1fr)}.hw .photo{max-width:420px}}
-.hw p{margin:0 0 14px}
-.parts{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
-.parts th,.parts td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.parts th{color:var(--muted);font-weight:600;font-size:13.5px}
+.media.plain{background:#fff}
+.media.plain video{object-fit:contain}
+/* Each chapter has its own list of topics alongside the article. */
+.chapter{padding-block:clamp(52px,6vw,90px);border-top:1px solid var(--line)}
+.chapter .wrap{max-width:1260px;padding-inline:clamp(20px,5vw,72px);display:grid;grid-template-columns:clamp(220px,19vw,250px) minmax(0,1fr);gap:clamp(32px,5.5vw,82px)}
+.chapter-index{position:sticky;top:90px;align-self:start}
+.chapter-index h2{font-size:clamp(29px,2.5vw,35px);letter-spacing:-.04em}
+.chapter-index h2::before{content:"";display:block;width:36px;height:4px;background:var(--accent);margin-bottom:15px}
+.chapter-index ol{margin:26px 0 0;padding:0;list-style:none;counter-reset:topic}
+.chapter-index li{counter-increment:topic;border-top:1px solid var(--line)}
+.chapter-index a{display:flex;align-items:baseline;gap:12px;color:var(--muted);font-size:15px;font-weight:600;line-height:1.35;text-decoration:none;padding-block:12px}
+.chapter-index a::before,.topic>h3::before{font:600 13px ui-monospace,Menlo,monospace;content:counter(topic,decimal-leading-zero)}
+.chapter-index a:hover,.chapter-index [aria-current],.topic>h3::before{color:var(--accent-ink)}
+.topics{counter-reset:topic}
+.topic{counter-increment:topic;scroll-margin-top:24px}
+.topic+.topic{margin-top:clamp(40px,5vw,68px);padding-top:clamp(34px,4vw,54px);border-top:1px solid var(--line)}
+.topic>h3{display:flex;align-items:baseline;gap:14px;margin:0 0 19px;font-size:clamp(24px,2.3vw,31px);letter-spacing:-.025em}
+.topic>h3::before{font-size:17px}
+.topic h4{font-size:18px;margin:20px 0 8px;line-height:1.3}
+.topic p{margin:0 0 14px}
+.topic p:last-child{margin-bottom:0}
+.topic a:not(.illustration){text-decoration-thickness:1.5px}
+.topic a:hover{color:var(--accent-ink)}
+.topic figure,.topic .pair,.topic .comparison,.topic .notes{margin-top:22px}
+.topic .pair figure,.topic .split figure{margin:0}
+.split,.pair{display:grid;gap:clamp(20px,2.5vw,36px);grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.split{grid-template-columns:1.05fr 1fr;align-items:center}
+.illustration{display:block;cursor:zoom-in}
+.topic img{width:100%;height:auto;border-radius:10px}
+.topic figcaption{font-size:14px;line-height:1.5;color:var(--muted);margin-top:10px}
+.topic figcaption b{color:var(--ink)}
+.specs{margin:22px 0 0;display:flex;flex-wrap:wrap;gap:16px 32px;padding-top:18px;border-top:1px solid var(--line)}
+.specs div{display:flex;flex-direction:column-reverse}
+.specs dt{font-size:14px;color:var(--muted)}
+.specs dd{margin:0;font-weight:750;font-size:24px;line-height:1.25;letter-spacing:-.02em}
+.specs dd span{font-size:16px}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{position:relative;padding-left:20px}
+.checks li+li{margin-top:10px}
+.checks li::before{position:absolute;left:0;top:.6em;content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.comparison,.parts,.trade{width:100%;border-collapse:collapse;font-size:15px}
+.comparison th,.comparison td,.parts th,.parts td,.trade td,.trade th{text-align:left;padding:12px 16px 12px 0;vertical-align:top;border-bottom:1px solid var(--line)}
+.comparison thead th,.parts th,.trade th{color:var(--muted);font-size:14px;font-weight:600}
+.comparison th[scope=row]{color:var(--accent-ink);font:600 15px/1.65 ui-monospace,Menlo,monospace}
+.comparison td:nth-child(2){width:32%}
 .parts .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;margin-top:8px}
-.route{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px 24px 8px;box-shadow:var(--shadow)}
-.route h3{display:flex;align-items:center;gap:10px}
-.route h3 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
-.route ol{list-style:none;margin:16px 0 0;padding:0;position:relative}
-.route ol::before{content:"";position:absolute;left:5px;top:8px;bottom:22px;width:2px;background:var(--c);opacity:.45}
-.route li{position:relative;padding:0 0 18px 30px;margin:0}
-.route li::before{content:"";position:absolute;left:0;top:6px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--c)}
-.route li b{display:block}
-.route li span{color:var(--muted);font-size:15px}
-.route.future li:last-child::before{border-style:dashed}
-pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.55;margin:0}
-.copyrow{display:flex;justify-content:space-between;align-items:center;margin:40px 0 10px;gap:12px}
-.copyrow h3{margin:0}
+.trade td:first-child{font-weight:700;width:19%}
+#implementation{background:var(--band)}
+#implementation .pair img{aspect-ratio:3/4;object-fit:cover}
+.topic details>:last-child{margin-bottom:0}
+.topic details>summary+*{margin-top:20px}
+.topic details .copyrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.copyrow h4{margin:0}
 .copy{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--edge);background:var(--panel);color:var(--ink);font:700 14px var(--font);cursor:pointer}
-.copy:hover,.copy:focus-visible{border-color:var(--accent);outline:none}
-</style>
+.copy:hover,.copy:focus-visible{border-color:var(--accent)}
+pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto;line-height:1.55;margin:0}
+@media(max-width:960px),(max-height:540px){
+  .chapter .wrap{grid-template-columns:minmax(0,1fr);max-width:850px;gap:36px}
+  .chapter-index{position:static}
+  .chapter-index ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:18px}
+  .chapter-index a{font-size:14px;padding-block:11px;gap:8px}
+}
+@media(max-width:680px){
+  .split,.pair{grid-template-columns:minmax(0,1fr)}
+  .chapter-index ol{column-gap:14px}
+  .chapter-index a{font-size:13.5px}
+  .chapter-index a::before{font-size:11px}
+  .topic>h3{gap:10px}
+  .topic>h3::before{font-size:15px}
+  .topic .split figure{max-width:480px;margin-inline:auto}
+  #leader .split figure{grid-row:1;max-width:380px}
+  .comparison thead,.trade thead{display:none}
+  .comparison tr,.trade tr{display:grid;gap:4px;padding-block:12px;border-bottom:1px solid var(--line)}
+  .comparison th,.comparison td,.trade td{border:0;padding:0;width:auto!important}
+  .comparison td:nth-child(2){font-weight:650}
+  .trade td::before{content:attr(data-l);display:block;color:var(--muted);font-size:13px;font-weight:600}
+}
+@media(max-width:365px){.chapter-index ol{grid-template-columns:minmax(0,1fr)}}
 
-<style>
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-bottom:32px}
-.kpi{padding:20px 22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
-.kpi .v{font-weight:800;font-size:clamp(32px,4vw,42px);line-height:1;white-space:nowrap}
-#results .kpi .v,#demos .kpi .v{font-size:clamp(28px,3vw,34px)}
-.kpi p{margin:10px 0 0;color:var(--muted);font-size:15px}
-.res{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px;align-items:start}
-@media(max-width:900px){.res{grid-template-columns:minmax(0,1fr)}}
+/* Control figures can show either a short signal path or a full-width diagram. */
+.control{background:#f1f2ef;border:1px solid var(--line);padding:clamp(16px,2vw,28px);border-radius:12px}
+.control ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;list-style:none;margin:0;padding:0;gap:38px}
+.control li{position:relative;display:flex;flex-direction:column;justify-content:center;line-height:1.35;font-size:14px;color:var(--muted)}
+.control b{margin-bottom:5px;display:block;color:var(--ink);font-size:16px}
+.control li+li::before{content:"→";position:absolute;right:calc(100% + 10px);color:var(--accent-ink);font-size:20px}
+.control:has(img){background:var(--panel);padding:8px}
+.formula{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 26px;margin:20px 0;padding:4px 0 4px 18px;border-left:3px solid var(--accent);font-size:15px;color:var(--muted)}
+.formula strong{font-size:clamp(19px,2vw,23px);color:var(--ink);letter-spacing:.01em}
+@media(max-width:640px){
+  .control ol{grid-template-columns:minmax(0,1fr);gap:29px}
+  .control li+li::before{content:"↓";top:-28px;right:auto;left:0}
+  .control b{margin-bottom:2px}
+}
 .chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;box-shadow:var(--shadow)}
-.chart h3{margin-bottom:4px}
+.topic .chart h4{margin:0 0 4px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin:8px 0 18px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .grow{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:14px}
@@ -381,7 +299,6 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
 .scale{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;font-size:13px;color:var(--muted)}
 .scale div{position:relative;height:18px;margin-right:52px}
 .scale div span{position:absolute;transform:translateX(-50%)}
-.res p{margin:0 0 14px}
 .muted{color:var(--muted)}
 .metrics{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--panel)}
 .metrics th,.metrics td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -389,210 +306,420 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
 .metrics thead th{color:var(--muted);font-weight:600;font-size:13.5px;background:var(--band)}
 .metrics tr.grp td{color:var(--muted);font-size:13px;font-weight:600;padding-top:14px;text-align:left}
 .metrics td.best{font-weight:800}
-.tablebox{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tablebox{border:1px solid var(--line);border-radius:12px;overflow-x:auto}
 .notes{margin-top:28px}
 .notes summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:12px;font-weight:700;font-size:17px;color:var(--ink);padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .notes summary::-webkit-details-marker{display:none}
 .notes summary::before{content:"▸";color:var(--accent);transition:transform .2s}
 .notes[open] summary::before{transform:rotate(90deg)}
-.notes summary span{font-weight:400;font-size:14px;color:var(--muted)}
-.notes[open] summary span{visibility:hidden}
 .notes summary:hover,.notes summary:focus-visible{border-color:var(--accent);outline:none}
 .notes .tablebox{margin-top:10px}
-.pushrow{margin-top:40px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:36px;align-items:center}
-.pushrow p{margin:0}
-@media(max-width:820px){.pushrow{grid-template-columns:minmax(0,1fr)}}
-.media.plain{background:#fff}
-.media.plain video{object-fit:contain}
-.loop{margin-top:40px;padding:22px 24px;background:var(--accent-tint);border-radius:14px}
-.loop>p{margin:0}
-.loopvids{margin-top:20px}
-.gives{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.gives li{position:relative;margin:0;padding:14px 14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14.5px;line-height:1.5;color:#3a403d}
-.gives li b{display:block;color:var(--ink);font-size:15.5px;margin-bottom:4px}
-.gives li:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:14px;color:var(--accent);font-weight:700;background:var(--accent-tint);line-height:1;padding:2px 0}
-@media(max-width:980px){.gives{grid-template-columns:repeat(2,minmax(0,1fr))}.gives li::after{display:none}}
-@media(max-width:600px){.gives{grid-template-columns:minmax(0,1fr)}}
-.adm{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:16px 0 0}
-.adm .f{font-weight:700;font-size:20px;white-space:nowrap}
-.adm span:not(.f){color:var(--muted);font-size:14.5px}
-.loop .missing .ph{background:repeating-linear-gradient(135deg,#fff7f2 0 12px,#fdeee5 12px 24px)}
-.rblock{margin-top:48px;padding-top:36px;border-top:1px solid var(--line)}
-.rblock.first{margin-top:8px}
-.rblock>h3{display:flex;align-items:center;gap:10px;font-size:21px;margin-bottom:14px}
-.rblock>h3 .n{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent-tint);color:var(--accent-ink);font-size:15px;font-weight:800}
-.rblock>.muted{margin:0 0 16px}
-.rblock .tag{margin-left:6px;vertical-align:2px}
-.rblock .loop{margin-top:24px}
-.mx{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 0 18px}
-.mx .f{font-weight:700;font-size:24px;white-space:nowrap}
-.mx span:not(.f){color:var(--muted);font-size:14.5px}
-.mcard b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:var(--accent-ink)}
-.rcard .m{font-size:20px;font-weight:700;color:var(--ink);margin:2px 0 8px;white-space:nowrap}
-.real>.muted{margin:0 0 16px}
-.realgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
-.rcard{padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
-.rcard b{display:block;font-size:16.5px;margin-bottom:6px}
-.rcard p{margin:0;font-size:15.5px;color:#3a403d}
-.real .next{margin:16px 0 0}
-.wt{margin-top:48px;padding-top:36px;border-top:1px solid var(--line)}
-.wt>p.muted{margin:0 0 12px}
-.wt figure{margin:22px 0 0}
-.figbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:var(--shadow)}
-.figbox img{display:block;width:100%;height:auto}
-.wt .tablebox{margin-top:24px}
-.wt .realgrid{margin-top:24px}
-.wt .lim{margin:20px 0 0;font-size:15.5px;color:#3a403d}
-.pending p{margin:0}
-@media(max-width:820px){.pending{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="sec" id="results">
-  <div class="wrap">
-    <div class="head">
-      <h2>What makes NEXT a good <span class="t">torque sensor</span></h2>
-      <p>The three model inputs from Model design, scored in simulation, on robot data and against real weights.</p>
-    </div>
-    <div class="kpis">
-      <div class="kpi"><div class="v t">96–103%</div><p>of each simulated push recovered with inputs q, q̇; 51–69% with the tracking error added</p></div>
-      <div class="kpi"><div class="v r">31–38%</div><p>of a contact kept on robot data by the tracking-error model, against about 105% without it</p></div>
-      <div class="kpi"><div class="v t">0.90&nbsp;Nm</div><p>RMS error against a hanging weight with the last-direction input; about 1.5&nbsp;Nm for the other two</p></div>
-    </div>
-
-
-
-    <div class="rblock first">
-      <h3><span class="n">1</span>In simulation: the tracking error hides the push</h3>
-    <div class="res">
-      <div class="chart">
-        <h3>Share of each push the estimate recovers</h3>
-        <div class="legend"><span><i style="background:var(--accent)"></i>Inputs q, q̇</span><span><i style="background:var(--gray)"></i>Inputs q, q̇, q<sub>cmd</sub>−q</span><span>Dashed line: the full push</span></div>
-        <div id="gainChart"></div>
-        <div class="scale"><i></i><div id="gainScale"></div></div>
-      </div>
-      <div>
-        <h3>Setup</h3>
-        <p>Left arm, joints J1–J4; wrist pushes produce under 0.1&nbsp;Nm and are not scored. Training data: 512&nbsp;s of contact-free scripted motion, each joint across its range, then multi-joint motion, slow then fast. Evaluation: 155&nbsp;s of motion with holds and 14 pushes of 6–18&nbsp;N on the forearm and wrist links, 1–5.5&nbsp;Nm peak at the joints, both while moving and while holding still.</p>
-        <p class="muted">Gain is the least-squares slope of the estimate on the true external torque during pushes: 1.0 means the full push is seen.</p>
-      </div>
-    </div>
-
-    <details class="notes">
-      <summary>All metrics<span>J1–J4, both models · click to show</span></summary>
-      <div class="scroll tablebox"><table class="metrics" id="metrics"><thead><tr><th>Metric</th><th>J1</th><th>J2</th><th>J3</th><th>J4</th></tr></thead><tbody></tbody></table></div>
-    </details>
-    </div>
-
-    <div class="rblock" id="real">
-      <h3><span class="n">2</span>On robot data: the same lesson</h3>
-      <p class="muted">Ten free-motion recordings from the Hexfellow: 62.5&nbsp;s each at 100&nbsp;Hz, scripted trajectories replayed in the SDK's native position mode, no contact.</p>
-      <div class="realgrid">
-        <div class="rcard"><b>The firmware's control law explains most of the torque</b><p>In position mode the measured torque follows the tracking error. A per-joint law τ = K<sub>p</sub>e + K<sub>d</sub>q̇ + c fits J1–J4 with held-out R² 0.97–0.996; K<sub>p</sub> is about 312&nbsp;Nm/rad on J1–J2, 249 on J3–J4 and 150 on J5–J7. A rigid-body model (gravity and inertia) explains only R² 0.05–0.40, or 0.30–0.55 with friction.</p></div>
-        <div class="rcard"><b>Same lesson as in simulation: the tracking error hides contact</b><p>Five-fold cross-validation, three seeds. With q<sub>cmd</sub>−q as an input the free-motion error drops from 0.82 to 0.13&nbsp;Nm, yet only 31–38% of a 2&nbsp;Nm external torque stays in the residual, against about 105% without it. This contact test is constructed from the fitted control law, not measured; the <a href="#weight">known-weight test</a> below measures it. One LSTM per arm beats a shared one and removes cross-talk. The robot therefore runs the q, q̇ model.</p></div>
-      </div>
-    </div>
-
-      <div class="rblock wt" id="weight">
-        <h3><span class="n">3</span>Against real weights: does the estimate match a known load?</h3>
-        <p class="muted">A bag of 0.77&nbsp;kg or 1.54&nbsp;kg hangs from the left wrist on the J7 axis while the arm holds one pose, so the true external torque is m·g·J<sub>z</sub>(q) from the arm's Jacobian. Three per-arm LSTMs (2&nbsp;×&nbsp;128, 0.5&nbsp;s history), trained on the same 42 training and 18 validation free-motion recordings, differ only in their inputs: <b>qv</b> (q, q̇), <b>qv_te</b> (adds the tracking error q&nbsp;−&nbsp;q<sub>cmd</sub>) and <b>qv_dir</b> (adds the sign of each joint's last motion).</p>
-        <p class="muted">Hanging the weight during a hold does nothing: static friction keeps the joints where they are. So the weight goes on before the final approach, each loaded hold is paired with the same hold reached without it, and every condition is reached from both directions. With no weight at all, the two directions already leave J1–J4 1.3–3.1&nbsp;Nm apart: the width of each joint's friction band, and about the load of a 1&nbsp;kg weight.</p>
-        <figure>
-          <div class="figbox"><img src="images/weight_truth_vs_estimate.png" alt="Three scatter plots of estimated against true external torque on J1 to J4, one per model: qv is scattered with 5 wrong signs, qv_te lies flat near zero, qv_dir follows the diagonal with 1 wrong sign" loading="lazy"></div>
-          <figcaption><strong>True vs. estimated external torque on J1–J4 (left arm, pose P0)</strong>What each model reports live, with no paired run subtracted. Filled dots arrived from +, hollow dots from −; small and large dots are 0.77 and 1.54&nbsp;kg; crosses are holds with no weight (truth 0). The dashed line is estimate = truth.</figcaption>
-        </figure>
-        <div class="scroll tablebox"><table class="metrics"><thead><tr><th>Metric</th><th>qv</th><th>qv_te</th><th>qv_dir</th></tr></thead><tbody>
-          <tr><td>Free-motion error, 16 held-out recordings (RMSE)</td><td>0.50&nbsp;Nm</td><td class="best">0.18&nbsp;Nm</td><td>0.40&nbsp;Nm</td></tr>
-          <tr><td>Error vs. true external torque, weight on (RMS, 5 trials × J1–J4)</td><td>1.52&nbsp;Nm</td><td>1.50&nbsp;Nm</td><td class="best">0.90&nbsp;Nm</td></tr>
-          <tr><td>Joints with the wrong sign (of 20)</td><td>5</td><td>5</td><td class="best">1</td></tr>
-          <tr><td>Share of the weight reported, 0.77 / 1.54&nbsp;kg (both directions averaged; 1 = all)</td><td>1.03 / 0.73</td><td>0.13 / 0.25</td><td class="best">1.05 / 1.14</td></tr>
-          <tr><td>Largest false torque with no weight (J1–J4)</td><td>1.76&nbsp;Nm</td><td class="best">0.13&nbsp;Nm</td><td>1.08&nbsp;Nm</td></tr>
-        </tbody></table></div>
-        <div class="realgrid">
-          <div class="rcard"><b>The best free-motion fit is the worst force sensor</b><p>qv_te predicts free motion best but reports only 13–25% of the weight. In position mode the motor torque is essentially stiffness × tracking error, so a model that sees the tracking error can put any torque, external or not, down to free motion. For the same reason it stays quiet with no weight.</p></div>
-          <div class="rcard"><b>q and q̇ alone cannot tell the friction state</b><p>qv is right on average but unreliable. In one trial the weight pushed J1 and J2 across their friction band. The resulting angles looked exactly like "no weight, arrived from the other side", so qv reported almost no load.</p></div>
-          <div class="rcard"><b>Adding the last motion direction resolves it</b><p>qv_dir follows the truth from both directions and at both masses. Its 0.90&nbsp;Nm RMS error is close to the floor set by friction itself: even the measured motor-torque step differs from the formula by 0.66&nbsp;Nm RMS.</p></div>
-        </div>
-        <p class="lim"><b>Limits.</b> One pose, one arm and one run per condition. J5–J7 carry under 0.05&nbsp;Nm with the weight on the J7 axis, so they are not tested. The formula agrees with the measured motor step to within about 10–20%, and qv_dir overestimates J1 by 1.1–1.4×. Sub-milliradian jiggle flips qv_dir's direction flags on the wrist joints, which moved its J4 estimate by 0.7&nbsp;Nm between two identical runs; with those flags held fixed, the two runs agree (0.73&nbsp;Nm each, truth 0.70). The real-time estimator behind the compliance demos still runs qv.</p>
-        <p class="next"><span class="todo">Next:</span> debounce the direction input and retrain qv_dir, run it live in the compliance controller and the leader-arm force feedback, and record the side poses and the right arm.</p>
-      </div>
-
-  </div>
-</section>
-<section class="sec band" id="demos">
-  <div class="wrap">
-    <div class="head">
-      <h2>Using the estimate: <span class="t">demos</span> on the robot</h2>
-      <p>NEXT's estimate drives compliant control, a reach that yields to a push, and force feedback to the leader arms. The <a href="#videos">videos</a> show each one.</p>
-    </div>
-    <div class="kpis">
-      <div class="kpi"><div class="v t">0.17–0.18&nbsp;rad</div><p>median joint travel under a push, over 39 pushes on the real arm</p></div>
-      <div class="kpi"><div class="v t">0.6–0.8&nbsp;s</div><p>to come back within 10% of its pose after release</p></div>
-      <div class="kpi"><div class="v">1–5&nbsp;mrad</div><p>from the goal once the joints settle</p></div>
-    </div>
-      <div class="realgrid">
-        <div class="rcard" id="compliance-real"><b>Compliant control on the robot</b><p class="m">m&#8201;ë + d&#8201;ė + k&#8201;e = τ<sub>ext</sub></p><p>Each joint acts as a spring around its goal angle, beyond a deadband, sent as a position reference. Over 39 pushes it came back within 10% in 0.6–0.8&nbsp;s.</p></div>
-        <div class="rcard"><b>Reach, get pushed away, come back</b><p>The arm reaches for a bottle. A push pauses the reach and the arm yields; after release it returns to the saved point and resumes, in simulation and on the real robot.</p></div>
-        <div class="rcard"><b>Force feedback to the leader</b><p>The same estimate, scaled by 0.1 and capped per joint, drives the leader arm's servos in current mode, so the operator feels when the robot is pushed. See the <a href="#videos">force-feedback video</a>.</p></div>
-      </div>
-    <div class="loop" id="howcomp">
-      <h3>How compliant control works, step by step (simulation version)</h3>
-      <p>In MuJoCo, NEXT's estimated external joint torques drive a Cartesian admittance controller; on the real robot a joint-space version runs instead (see the cards above). Both use a NEXT model with only q and q̇ as inputs, one LSTM per arm, and refuse models that take the tracking error, for the reasons shown above. What happens in the MuJoCo version, step by step:</p>
-      <ol class="gives">
-        <li><b>At rest</b>The hand target sits at its goal. During the first 3&nbsp;s, with nothing touching the arm, each joint's leftover estimate is frozen as a bias and subtracted from then on. A gate keeps the controller input at exactly zero until a real push appears.</li>
-        <li><b>A push</b>The motors work harder, so measured torque rises, while NEXT's free-motion prediction from q and q̇ does not. The difference is the external torque. The gate opens when its filtered size passes 1.0&nbsp;Nm.</li>
-        <li><b>How far to give</b>Through the arm's Jacobian, the joint torques become an equivalent force and moment at the hand. The admittance law turns that into an offset of the hand target: F/K once settled, at most 10&nbsp;cm and 0.2&nbsp;m/s.</li>
-        <li><b>The arm yields</b>Inverse kinematics and the existing position servo follow the shifted target, so the arm moves with the push instead of fighting it.</li>
-        <li><b>Release</b>The estimate drops and the gate closes below 0.6&nbsp;Nm. The virtual spring pulls the offset back to zero, critically damped, so the hand returns to its goal, or to the moving goal on the line, without overshoot.</li>
-      </ol>
-      <div class="adm"><span class="f">M&#8202;δẍ + D&#8202;δẋ + K&#8202;δx = F̂<sub>ext</sub></span><span>δx: offset of the hand target from its goal (position and orientation); F̂<sub>ext</sub>: equivalent hand wrench from NEXT. Translation: M = 1.5&nbsp;kg, K = 100&nbsp;N/m, D = 2√(MK) ≈ 24.5&nbsp;N·s/m; rotation: 0.12&nbsp;kg·m², 8&nbsp;N·m/rad. Updated at 100&nbsp;Hz.</span></div>
-      <div class="vids loopvids">
-        <figure class="clip">
-          <div class="media ui"><video muted loop playsinline controls preload="metadata"><source src="videos/compliance_trajectory.mp4" type="video/mp4"></video><div class="ph"><b>Compliance while tracking a line</b>add videos/compliance_trajectory.mp4</div></div>
-          <figcaption><strong>Tracking a line</strong>The right hand travels back and forth along a straight line. A 10&nbsp;N push against its travel makes it yield; after release it smoothly rejoins the moving goal.</figcaption>
-        </figure>
-        <figure class="clip">
-          <div class="media ui"><video muted loop playsinline controls preload="metadata"><source src="videos/compliance_fixed_goal.mp4" type="video/mp4"></video><div class="ph"><b>Compliance at a fixed goal</b>add videos/compliance_fixed_goal.mp4</div></div>
-          <figcaption><strong>Holding a fixed goal</strong>The hand holds a fixed pose, yields to an external push, and smoothly returns to the original pose after release.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-</section>
-
-<style>
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px}
 .cols ul{margin:0;padding-left:20px}
 .cols li{margin-bottom:8px}
 .cols li::marker{color:var(--accent)}
+.topic figure+p,.topic figure+ul,.topic .tablebox+p,.topic .chart+p,.topic .specs+h4,#conclusion[open] .cols{margin-top:22px}
+#conclusion{margin-top:40px}
+#conclusion .cols{font-size:15.5px}
+@media(max-width:550px){.metrics th,.metrics td{padding:8px}.metrics th:first-child{min-width:128px}}
 </style>
-<section class="sec" id="conclusion">
+<section class="chapter" id="design" aria-labelledby="design-title">
   <div class="wrap">
-    <div class="head">
-      <h2>What we learned</h2>
-      <p>Teleoperation, NEXT and compliant control work end to end in simulation, and teleoperation and compliant control now run on the real Hexfellow. The simulation check changed how we deploy NEXT: without the position-error input. A known-weight test on the robot confirmed it and pointed to the next input: each joint's last motion direction.</p>
+    <div class="chapter-index">
+      <h2 id="design-title">Design</h2>
+      <nav aria-label="Design topics">
+        <ol>
+          <li><a href="#leader">Leader arm</a></li>
+          <li><a href="#model">NEXT model</a></li>
+          <li><a href="#simulation">Simulation</a></li>
+          <li><a href="#panel">Control panel</a></li>
+          <li><a href="#estimator">External force estimator</a></li>
+          <li><a href="#feedback">Force feedback</a></li>
+          <li><a href="#compliance">Compliant controller</a></li>
+        </ol>
+      </nav>
     </div>
-    <div class="cols">
-      <div>
-        <h3>Difficulties</h3>
-        <ul>
-          <li><b>The model explained contact away.</b> With q<sub>cmd</sub>−q as an input, the PD term kp(q<sub>cmd</sub>−q) already carries part of every push, so NEXT under-reported contact by 31–49%.</li>
-          <li><b>Free motion was not free.</b> At the teleop reference pose the grippers sit 2&nbsp;cm from the torso column, and naive sweeps produced 55&nbsp;Nm of contact torque in the "contact-free" data.</li>
-          <li><b>Mirroring the right arm.</b> Its joint signs were derived from the CAD, not measured, and had to be checked joint by joint in the preview.</li>
-          <li><b>The Cartesian controller could not keep up on the robot.</b> Its IK solver assumed the simulated servo and stopped whenever a hand moved the arm faster than that; a spring–damper per joint needs no solver.</li>
-          <li><b>A held arm shook.</b> Held by a hand, the yielding arm oscillated at 1.2–1.5&nbsp;Hz, which a closed-loop simulation with a spring for the hand reproduced; a stronger damper on a pushed joint removed it.</li>
-          <li><b>Friction held the weight.</b> A weight hung during a hold changes nothing: static friction keeps the joints where they are. It had to go on before the final approach, paired with an unloaded hold reached from the same side.</li>
-          <li><b>Hardware details.</b> The J2 saddle-to-faceplate joint on the leader shoulder takes M2.5 screws, not the M3×10 in the assembly notes.</li>
+    <div class="topics">
+      <article class="topic" id="leader">
+        <h3>Leader arms for data collection</h3>
+        <div class="split">
+          <div>
+            <p>We wanted to record the kinds of movements a person would make while guiding the Hexfellow. We designed a pair of handheld leader arms that reproduce the robot’s joint layout and shoulder spacing at 65% scale.</p>
+            <p>Each leader joint maps to one robot joint. As the operator moves the leaders, the robot follows and records its own motion and motor torque. Contact-free recordings give NEXT examples of how much torque the robot needs to move on its own.</p>
+            <a href="https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design">Explore the leader arm CAD</a>
+          </div>
+          <figure>
+            <a class="illustration" href="images/leader_cad.png"><img src="images/leader_cad.png" width="1600" height="1600" alt="CAD rendering of the two mirrored leader arms, shared shoulder support and hand grips" loading="lazy"></a>
+            <figcaption>Reno Zhao’s leader arm design. The <a href="#printing">printed assembly</a> uses a tripod in place of the mast shown here.</figcaption>
+          </figure>
+        </div>
+        <dl class="specs">
+          <div><dt>Leader scale</dt><dd>65%</dd></div>
+          <div><dt>Joints per arm</dt><dd>7</dd></div>
+          <div><dt>Position updates</dt><dd>100 <span>Hz</span></dd></div>
+        </dl>
+      </article>
+
+      <article class="topic" id="model">
+        <h3>NEXT model design</h3>
+        <p>Even when nothing touches the arm, the motors work against gravity, inertia and friction. We trained a separate recurrent neural network (LSTM) for each arm to predict that free-motion torque at all seven joints.</p>
+        <p>Each prediction uses 50 samples from the last half second. We compared three ways to describe that history.</p>
+        <table class="comparison">
+          <thead><tr><th scope="col">Model</th><th scope="col">Inputs</th><th scope="col">What we tested</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">qv</th><td>Position q and velocity q̇</td><td>Can motion alone predict the motor torque? We used this model for live feedback and compliance.</td></tr>
+            <tr><th scope="row">qv_te</th><td>q, q̇ and tracking error q<sub>cmd</sub> − q</td><td>Does the difference between commanded and measured position help, or does it hide contact?</td></tr>
+            <tr><th scope="row">qv_dir</th><td>q, q̇ and last motion direction</td><td>Can the direction each joint moved before stopping help explain static friction?</td></tr>
+          </tbody>
+        </table>
+        <details class="notes">
+          <summary>Training data and network architecture</summary>
+          <p>We trained on contact-free sequences at 100&nbsp;Hz. The network has two LSTM layers with 128 hidden units each and a 256-unit prediction head. We trained the hardware models with AdamW at a learning rate of 10<sup>−3</sup>.</p>
+          <p>We used separate datasets for the <a href="#simulation">simulation check</a>, the <a href="#data">initial hardware models</a> and the <a href="#weight">known-weight comparison</a>. The last experiment used the same 42 training and 18 validation recordings for each model.</p>
+        </details>
+      </article>
+
+      <article class="topic" id="simulation">
+        <h3>Simulation design in MuJoCo</h3>
+        <p>MuJoCo gives us a reference measurement we can’t get from the robot’s motors alone. We can apply a known push and compare the resulting joint torque with NEXT’s estimate.</p>
+        <ul class="checks">
+          <li><b>Check the joint mapping.</b> We moved the two leader arms and verified that the simulated arms followed, including the mirrored joint directions on the right.</li>
+          <li><b>Record free motion.</b> We swept individual joints and then moved them together at different speeds. We checked clearance around the torso to keep collisions out of the 512&nbsp;s training set.</li>
+          <li><b>Test with contact.</b> During a separate 155&nbsp;s run, we applied 14 pushes of 6–18&nbsp;N while the arm moved or held still. We kept the simulator’s contact torque for scoring.</li>
         </ul>
-      </div>
-      <div>
-        <h3>Limits and next steps</h3>
-        <ul>
-          <li>Static friction: at the same commanded pose the resting torque of left J1 was −6.0, −3.0 and −6.2&nbsp;Nm in three holds, which q and q̇ alone cannot tell apart; in the known-weight test, adding each joint's last motion direction resolved most of it. Without the tracking error, the hardware model's free-motion error (0.82&nbsp;Nm) is close to always predicting the mean torque (0.95&nbsp;Nm).</li>
-          <li>Fast shoves end a session on purpose: the position session's safety limits stop it when a hand moves a joint faster than about 0.6&nbsp;rad/s.</li>
-          <li>In simulation: one training run per variant, left arm only, 8.5 minutes of data and 14 evaluation pushes.</li>
-          <li>The grip triggers are not read yet, so the grippers cannot be teleoperated.</li>
-          <li>Next: debounce the direction input and retrain qv_dir, use it live in the compliance controller and the force feedback, add gravity compensation to the leader arms so the feedback is easier to feel, and repeat the weight test at more poses and on the right arm.</li>
+        <div class="pair">
+          <figure class="clip">
+            <div class="media"><video aria-label="Leader control in MuJoCo" muted loop playsinline controls preload="metadata"><source src="videos/leader_to_sim.mp4" type="video/mp4"></video><div class="ph"><b>Leader-arm teleoperation in simulation</b>add videos/leader_to_sim.mp4</div></div>
+            <figcaption><b>Leader control in MuJoCo.</b> The physical leaders drive both arms of the simulated robot.</figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="media plain"><video aria-label="Simulated pushes" muted loop playsinline controls preload="metadata"><source src="videos/push_truth_vs_est.mp4" type="video/mp4"></video><div class="ph"><b>NEXT estimate vs. ground truth</b>add videos/push_truth_vs_est.mp4</div></div>
+            <figcaption><b>Simulated pushes.</b> The left plot shows ground truth and the right plot shows NEXT’s estimate. Blue and orange identify the two arms.</figcaption>
+          </figure>
+        </div>
+        <details class="notes">
+          <summary>Simulation results by joint</summary>
+          <p>On the left arm, the model using position and velocity recovered 96–103% of each push. Adding tracking error reduced that to 51–69%. J5–J7 saw less than 0.1&nbsp;N·m, so we scored J1–J4.</p>
+          <div class="chart">
+            <h4>Share of each push the estimate recovers</h4>
+            <div class="legend"><span><i style="background:var(--accent)"></i>Inputs q, q̇</span><span><i style="background:var(--gray)"></i>Inputs q, q̇, q<sub>cmd</sub>−q</span><span>The dashed line marks the full push</span></div>
+            <div id="gainChart"></div>
+            <div class="scale"><i></i><div id="gainScale"></div></div>
+          </div>
+          <p class="muted">Gain is the slope of estimated torque against true external torque during a push. A gain of 1.0 means the estimate captures the full push.</p>
+          <div class="scroll tablebox"><table class="metrics" id="metrics"><thead><tr><th>Metric</th><th>J1</th><th>J2</th><th>J3</th><th>J4</th></tr></thead><tbody></tbody></table></div>
+        </details>
+        <details class="notes">
+          <summary>Reproduce the simulation check</summary>
+          <div class="copyrow"><h4>Record, export and evaluate</h4><button class="copy" type="button" data-copy="cmds">Copy</button></div>
+          <pre id="cmds"><code># Free-motion training data: scripted protocol, both arms, no hardware
+bash scripts/leader.sh simulate --trajectory coverage --seed 0 --leader-mode position --arms both --headless --record-next
+# Evaluation data: motion with holds plus seeded 6-18 N pushes
+bash scripts/leader.sh simulate --trajectory mixed --seed 10 --push-test --leader-mode position --arms both --headless --record-next
+
+E=".venv/bin/python -m hexfellow_deploy.next_export"
+$E runs/leader_arm/&lt;coverage runs&gt; -o data/train.h5 --max-external-nm 0.5
+$E runs/leader_arm/&lt;coverage runs&gt; -o data/train_nocmd.h5 --max-external-nm 0.5 --zero-command-input
+$E runs/leader_arm/&lt;push run&gt; -o data/eval_push.h5
+# Train each file with factr2_next's train.py, then score both models:
+python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output eval \
+  --model with_cmd=runs/&lt;run&gt; --model no_cmd=runs/&lt;run&gt;</code></pre>
+        </details>
+      </article>
+
+      <article class="topic" id="panel">
+        <h3>Control panel design</h3>
+        <p>With both hands on the leaders, the operator needs someone else to watch the robot and manage each recording. Our browser panel runs one activity at a time and keeps connection status and the stop control visible on every page.</p>
+        <figure>
+          <a class="illustration" href="images/teleop_panel.png"><img src="images/teleop_panel.png" width="1340" height="606" loading="lazy" alt="Teleop panel with arm selection, hold and resume, a force feedback toggle and separate recording controls"></a>
+          <figcaption>The Teleop page before connection. Recording controls are separate so the team can collect several takes without restarting the session.</figcaption>
+        </figure>
+        <ul class="checks">
+          <li><b>Connection</b> identifies the controllers and checks both arms before the operator confirms the session.</li>
+          <li><b>Trajectory and Teleop</b> let the team preview a scripted movement or guide the robot by hand, then review the recordings for contact.</li>
+          <li><b>Compliance</b> lets the operator inspect the estimated torque before enabling the selected arm to yield.</li>
         </ul>
-      </div>
+      </article>
+
+      <article class="topic" id="estimator">
+        <h3>External force estimator</h3>
+        <p>When someone pushes the robot, the motors have to react. We estimate the effect of that push at each joint by comparing the measured motor torque with the torque NEXT predicts for the same motion without contact.</p>
+        <div class="formula">
+          <strong>r = τ<sub>motor</sub> − τ̂<sub>free</sub></strong>
+          <span>The residual r includes contact, startup bias and prediction error.</span>
+        </div>
+        <p>At startup, we measure the residual with the arm still and unloaded. We subtract this fixed bias and reverse the sign of the motor reaction to get the torque applied to the robot. The output is a joint torque in N·m.</p>
+        <figure class="control" id="estimator-graph" aria-label="External force estimation">
+          <!-- Replace the ordered list with the external force estimator diagram. -->
+          <ol>
+            <li><b>Joint motion</b>Position and velocity history</li>
+            <li><b>NEXT prediction</b>Expected motor torque in free motion</li>
+            <li><b>External torque</b>Compare with measured torque and correct for bias</li>
+          </ol>
+        </figure>
+      </article>
+
+      <article class="topic" id="feedback">
+        <h3>Force feedback to the leader arm</h3>
+        <p>The operator sends motion to the Hexfellow through the leader arm. To let the operator feel contact, we send the estimated external torque back to the matching leader joint.</p>
+        <p>We ignore small estimates in a deadband that widens as the joint moves faster. We scale the remaining torque by 0.1, cap it for each servo and filter it before converting it into a current command.</p>
+        <figure class="control" id="feedback-graph" aria-label="Force feedback to the operator">
+          <!-- Replace the ordered list with the force feedback diagram. -->
+          <ol>
+            <li><b>Robot contact</b>Estimated torque at each joint</li>
+            <li><b>Feedback control</b>Deadband, gain, limits and filtering</li>
+            <li><b>Leader servos</b>Motor current produces a push at the handle</li>
+          </ol>
+        </figure>
+      </article>
+
+      <article class="topic" id="compliance">
+        <h3>Compliant controller design</h3>
+        <p>The Hexfellow accepts position commands. We used <b>admittance control</b> to turn estimated external torque into a change in the commanded position. A push moves the joint’s target in the direction of the push. A virtual spring brings it back after release.</p>
+        <div class="formula">
+          <strong>m&nbsp;ë + d&nbsp;ė + k&nbsp;e = τ̂<sub>ext</sub></strong>
+          <span>Each joint has an angular offset e, a virtual inertia m, damping d and stiffness k.</span>
+        </div>
+        <figure class="control" id="compliance-graph" aria-label="Joint-space admittance control">
+          <!-- Replace the ordered list with the compliant controller diagram. -->
+          <ol>
+            <li><b>External torque</b>Filter out noise and small residuals</li>
+            <li><b>Joint admittance</b>Calculate the offset from the goal angle</li>
+            <li><b>Position control</b>Track the updated target at each joint</li>
+          </ol>
+        </figure>
+        <p>In simulation we moved the target at the hand and used inverse kinematics to find the joint angles. On the real robot, fast pushes could interrupt that calculation. Moving the joint targets directly let each arm yield independently.</p>
+        <details class="notes" id="howcomp">
+          <summary>Cartesian admittance in simulation</summary>
+          <div class="split">
+            <figure class="clip">
+              <div class="media ui"><video aria-label="Tracking a line in simulation" muted loop playsinline controls preload="metadata"><source src="videos/compliance_trajectory.mp4" type="video/mp4"></video><div class="ph"><b>Compliance while tracking a line</b>add videos/compliance_trajectory.mp4</div></div>
+              <figcaption><b>Tracking a line in simulation.</b> A 10&nbsp;N push moves the hand off its path. The hand rejoins the moving target after release.</figcaption>
+            </figure>
+            <div>
+              <p>In MuJoCo, we used the arm’s Jacobian to convert estimated joint torques into an equivalent force and moment at the hand. A push above the 1.0&nbsp;N·m threshold shifted the hand target. Below 0.6&nbsp;N·m, the virtual spring returned it to the planned path.</p>
+              <p>The controller updated at 100&nbsp;Hz. We limited the offset to 10&nbsp;cm and its speed to 0.2&nbsp;m/s. The virtual mass was 1.5&nbsp;kg with a stiffness of 100&nbsp;N/m and critical damping.</p>
+            </div>
+          </div>
+        </details>
+        <details class="notes">
+          <summary>Design choices and trade-offs</summary>
+          <table class="trade">
+            <thead><tr><th>Decision</th><th>What we chose</th><th>Trade-off</th></tr></thead>
+            <tbody>
+              <tr><td data-l="Decision">Where to validate first</td><td data-l="What we chose">Simulation, scoring the estimate against MuJoCo's true external torque, on our mentor's advice.</td><td data-l="Trade-off">Exact ground truth, but the simulated motor is an ideal PD law with no friction or current limits, so sim proves the pipeline, not the motor model.</td></tr>
+              <tr><td data-l="Decision">Teleop interface</td><td data-l="What we chose">Joint-by-joint leader arms whose angles become position targets at 100&nbsp;Hz: MIT targets in simulation, the SDK's native position mode on the robot.</td><td data-l="Trade-off">Low latency and intuitive, but targets can step between samples; the QP mode (20&nbsp;Hz) smooths them at the cost of lag. The actuator still checks range, speed, feedback freshness and effort.</td></tr>
+              <tr><td data-l="Decision">Model inputs</td><td data-l="What we chose">Tested the official inputs [q, q̇, q<sub>cmd</sub>−q] against [q, q̇] alone.</td><td data-l="Trade-off">The position error makes free motion look far better (0.82 → 0.13&nbsp;Nm on hardware data), but during a push the position-control term already carries part of the force, so the model explains the push away: it keeps 51–69% of a push in simulation and 31–38% in a counterfactual test on hardware data.</td></tr>
+              <tr><td data-l="Decision">Logging</td><td data-l="What we chose">In simulation we recorded at about 250&nbsp;Hz, then held the most recent sample to resample at 100&nbsp;Hz. We recorded at 100&nbsp;Hz on the robot.</td><td data-l="Trade-off">Every exported row is one real, consistent sample, and recording is off by default and never touches control. Costs disk space and an export step.</td></tr>
+              <tr><td data-l="Decision">Free-motion data</td><td data-l="What we chose">In simulation, scripted sweeps around a home pose, collision-checked with 1.5&nbsp;cm clearance. On the robot, ten 62.5&nbsp;s scripted episodes replayed in position mode.</td><td data-l="Trade-off">At the teleop reference the grippers hang 2&nbsp;cm from the torso; naive motion hit it with 55&nbsp;Nm. The safe home pose covers less of the workspace.</td></tr>
+              <tr><td data-l="Decision">Admittance on the robot</td><td data-l="What we chose">Joint space: every joint of the yielding arm gets its own virtual spring, damper and mass, sent as a position reference.</td><td data-l="Trade-off">No inverse-kinematics step can fail when a hand moves the arm quickly, which stopped every session of the Cartesian version on the robot. The give is set per joint rather than at the hand, and the deadband (up to 3&nbsp;Nm) ignores light touches.</td></tr>
+              <tr><td data-l="Decision">Leader mount</td><td data-l="What we chose">A printed adapter that seats the leader torso on a lab camera tripod.</td><td data-l="Trade-off">Portable and quick to set up next to the robot, but less stiff than the original aluminium mast and table foot.</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="implementation" aria-labelledby="implementation-title">
+  <div class="wrap">
+    <div class="chapter-index">
+      <h2 id="implementation-title">Implementation</h2>
+      <nav aria-label="Implementation steps">
+        <ol>
+          <li><a href="#printing">3D printing</a></li>
+          <li><a href="#linking">Robot connection</a></li>
+          <li><a href="#data">Data collection</a></li>
+        </ol>
+      </nav>
+    </div>
+    <div class="topics">
+      <article class="topic" id="printing">
+        <h3>3D printing the leader arms</h3>
+        <p>We printed the left and right arm links, assembled them around the Dynamixel servos and attached both shoulders to a shared torso. A custom <a href="https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design/tree/Add-tripod-mount/Tripod_mount">PETG adapter</a> let us mount the torso on a camera tripod next to the robot.</p>
+        <div class="pair">
+          <figure>
+            <a class="illustration" href="images/leader_arms_tripod.jpg"><img src="images/leader_arms_tripod.jpg" width="900" height="1200" alt="Both assembled 3D-printed leader arms mounted on a camera tripod" loading="lazy"></a>
+            <figcaption><b>Printed assembly.</b> Both arms share the same torso and USB interface.</figcaption>
+          </figure>
+          <figure>
+            <a class="illustration" href="images/leader_left_reference.jpg"><img src="images/leader_left_reference.jpg" width="1000" height="1333" alt="Left leader arm hanging at the edge of a desk in its calibration pose" loading="lazy"></a>
+            <figcaption><b>Reference pose.</b> We recorded the encoder readings with the left arm hanging freely to calibrate its seven joint angles.</figcaption>
+          </figure>
+        </div>
+        <details class="notes">
+          <summary>Parts and tripod mount</summary>
+          <p>The 59 × 56 × 73&nbsp;mm adapter uses a 40.3&nbsp;mm square plug and the torso’s upper M6 crossbolt. Three slots fit around the tripod casting, and the tripod’s knob secures the adapter.</p>
+          <table class="parts">
+            <thead><tr><th>Part</th><th class="n">Qty</th></tr></thead>
+            <tbody>
+              <tr><td>Hexfellow Maver X4 mobile manipulator (lab)</td><td class="n">1</td></tr>
+              <tr><td>Dynamixel XM430-W210, shoulder joints J1–J2</td><td class="n">2 per arm</td></tr>
+              <tr><td>Dynamixel XC330-T288, joints J3–J7</td><td class="n">5 per arm</td></tr>
+              <tr><td>ROBOTIS U2D2 USB interface</td><td class="n">1</td></tr>
+              <tr><td>3D-printed leader arm links and torso</td><td class="n">1 set</td></tr>
+              <tr><td>Camera tripod with the pan head removed (lab)</td><td class="n">1</td></tr>
+              <tr><td>Printed PETG torso adapter, M6×65 bolt, M5 knob screw</td><td class="n">1</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </article>
+
+      <article class="topic" id="linking">
+        <h3>Linking the leaders to the Hexfellow</h3>
+        <div class="split">
+          <figure class="clip">
+            <div class="media"><video aria-label="Linked arms" muted loop playsinline controls preload="metadata"><source src="videos/teleop_real.mp4" type="video/mp4"></video><div class="ph"><b>Leader-arm teleoperation on the real Hexfellow</b>add videos/teleop_real.mp4</div></div>
+            <figcaption><b>Linked arms.</b> The operator moves the leaders on the tripod as the Hexfellow mirrors the motion.</figcaption>
+          </figure>
+          <div>
+            <p>We read all 14 joint angles over one USB bus and used each arm’s reference pose to map the encoder readings to the robot. The mirrored right arm required a different set of direction signs.</p>
+            <p>Once the leader and robot poses matched for 0.3&nbsp;s, the Hexfellow followed the leaders in position mode at 100&nbsp;Hz. We checked the response on both sides by moving the arms independently.</p>
+          </div>
+        </div>
+        <details class="notes">
+          <summary>Joint mapping and position commands</summary>
+          <p>The U2D2 interface read Dynamixel IDs 1–7 on the left and 11–17 on the right at 1&nbsp;Mbps. The left hanging pose corresponds to [90, 90, 90, 0, 0, 0, 0]°. The right arm uses the direction signs [−, +, −, +, −, +, −].</p>
+          <p>The simulator used position targets with per-joint gains and gravity compensation. On the robot, we sent position references through the Hexfellow SDK after checking joint limits, speed, tracking error and the time since the last feedback sample.</p>
+        </details>
+      </article>
+
+      <article class="topic" id="data">
+        <h3>Collecting real-world training data</h3>
+        <div class="split">
+          <figure class="clip">
+            <div class="media"><video aria-label="Scripted data collection" muted loop playsinline controls preload="metadata"><source src="videos/next_real_free.mp4" type="video/mp4"></video><div class="ph"><b>Free-motion data on the real Hexfellow</b>add videos/next_real_free.mp4</div></div>
+            <figcaption><b>Scripted data collection.</b> Both robot arms replay a contact-free trajectory while we record motor signals.</figcaption>
+          </figure>
+          <div>
+            <p>We first replayed ten 62.5&nbsp;s trajectories with nothing touching either arm. These repeatable movements gave us the training data for the first hardware models.</p>
+            <p>We also guided the Hexfellow with the leaders to capture movements an operator would naturally make. We reviewed each take and kept contact-free motion for training.</p>
+          </div>
+        </div>
+        <details class="notes">
+          <summary>Recording and export</summary>
+          <p>We recorded joint position, velocity, motor torque and the active command. Hardware samples arrived at 100&nbsp;Hz. We resampled simulation logs from about 250&nbsp;Hz to 100&nbsp;Hz, retaining the most recent complete sample at each step.</p>
+          <p>We split the recordings at gaps, excluded contact from the training set and exported each episode in FACTR&nbsp;2’s NEXT HDF5 format.</p>
+        </details>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="results" aria-labelledby="results-title">
+  <div class="wrap">
+    <div class="chapter-index">
+      <h2 id="results-title">Results</h2>
+      <nav aria-label="Results topics">
+        <ol>
+          <li><a href="#feedback-result">Force feedback</a></li>
+          <li><a href="#weight">Stationary sensing</a></li>
+          <li><a href="#compliance-real">Admittance control</a></li>
+        </ol>
+      </nav>
+    </div>
+    <div class="topics" id="demos">
+      <article class="topic" id="feedback-result">
+        <h3>Feeling contact through the leader arm</h3>
+        <div class="split">
+          <figure class="clip">
+            <div class="media"><video aria-label="Force feedback" muted loop playsinline controls preload="metadata"><source src="videos/force_feedback_real.mp4" type="video/mp4"></video><div class="ph"><b>Feeling contact through the leader arm</b>add videos/force_feedback_real.mp4</div></div>
+            <figcaption><b>Force feedback.</b> A second person pushes the robot’s arm while the operator holds the leaders.</figcaption>
+          </figure>
+          <div>
+            <p>One person guided the Hexfellow while another pushed its arm. The operator could feel the push through the corresponding leader arm as the robot continued to follow.</p>
+            <p>The <a href="#feedback">feedback controller</a> scaled the torque by 0.1 and limited it separately at each joint. To measure how closely the estimate matched a real load, we used hanging weights.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="topic" id="weight">
+        <h3>Stationary force sensing with known weights</h3>
+        <p>Could NEXT detect a load while the robot held still? We hung 0.77&nbsp;kg and 1.54&nbsp;kg from the left wrist and compared the estimated joint torques with the torques each weight should produce.</p>
+        <p>Static friction masked a weight added after the arm stopped. We attached each weight <b>before the final approach</b>, then reached the same pose from both directions, with and without the load.</p>
+        <figure>
+          <a class="illustration" href="images/weight_truth_vs_estimate.png"><img src="images/weight_truth_vs_estimate.png" width="3000" height="1040" alt="Three plots of estimated versus expected external torque. The model with last motion direction follows the diagonal most closely." loading="lazy"></a>
+          <figcaption><b>Left arm, joints J1–J4.</b> The dashed line shows perfect agreement. Filled and hollow markers distinguish approach directions, marker size indicates load, and crosses show unloaded holds.</figcaption>
+        </figure>
+        <p>Adding each joint’s last motion direction (<b>qv_dir</b>) gave the lowest error at this pose, <b>0.90&nbsp;N·m RMS</b> across five loaded trials. The model with tracking error reported only 13–25% of the load. We tested one pose on one arm, so the result is specific to that setup.</p>
+        <details class="notes">
+          <summary>Known-weight measurements and limitations</summary>
+          <p>For each hold, we calculated the expected torque from the mass, gravity and the vertical component of the wrist Jacobian. The weight hung on the J7 axis, so J5–J7 carried less than 0.05&nbsp;N·m. We evaluated J1–J4 against the expected torque without subtracting a paired unloaded run.</p>
+          <div class="scroll tablebox"><table class="metrics"><thead><tr><th>Metric</th><th>qv</th><th>qv_te</th><th>qv_dir</th></tr></thead><tbody>
+            <tr><td>Free-motion error, 16 held-out recordings (RMSE)</td><td>0.50&nbsp;Nm</td><td class="best">0.18&nbsp;Nm</td><td>0.40&nbsp;Nm</td></tr>
+            <tr><td>Error vs. true external torque, weight on (RMS, 5 trials × J1–J4)</td><td>1.52&nbsp;Nm</td><td>1.50&nbsp;Nm</td><td class="best">0.90&nbsp;Nm</td></tr>
+            <tr><td>Joints with the wrong sign (of 20)</td><td>5</td><td>5</td><td class="best">1</td></tr>
+            <tr><td>Share of the weight reported, 0.77 / 1.54&nbsp;kg (both directions averaged; 1 = all)</td><td>1.03 / 0.73</td><td>0.13 / 0.25</td><td class="best">1.05 / 1.14</td></tr>
+            <tr><td>Largest false torque with no weight (J1–J4)</td><td>1.76&nbsp;Nm</td><td class="best">0.13&nbsp;Nm</td><td>1.08&nbsp;Nm</td></tr>
+          </tbody></table></div>
+          <p><b>Limits.</b> One pose, one arm and one run per condition. J5–J7 carry under 0.05&nbsp;Nm with the weight on the J7 axis, so they are not tested. The formula agrees with the measured motor step to within about 10–20%, and qv_dir overestimates J1 by 1.1–1.4×. Sub-milliradian jiggle flips qv_dir's direction flags on the wrist joints, which moved its J4 estimate by 0.7&nbsp;Nm between two identical runs. With those flags held fixed, the two runs agree (0.73&nbsp;Nm each, truth 0.70). The real-time estimator behind the compliance demos still runs qv.</p>
+        </details>
+        <details class="notes" id="real">
+          <summary>Why tracking error can hide contact</summary>
+          <p>In the first ten hardware recordings, a model of the position controller explained most of the observed motor torque on J1–J4. The relationship between tracking error and torque was strong enough for NEXT to explain away part of a push.</p>
+          <p>Adding tracking error reduced free-motion error from 0.82 to 0.13&nbsp;N·m. When we modeled a 2&nbsp;N·m disturbance using the fitted control law, the residual retained only 31–38% of it, compared with about 105% using position and velocity. This was a calculation based on recorded motion. The hanging weights gave us a physical test.</p>
+          <p>In position mode the measured torque follows the tracking error. A per-joint law τ = K<sub>p</sub>e + K<sub>d</sub>q̇ + c fits J1–J4 with held-out R² 0.97–0.996. K<sub>p</sub> is about 312&nbsp;Nm/rad on J1–J2, 249 on J3–J4 and 150 on J5–J7. A rigid-body model (gravity and inertia) explains only R² 0.05–0.40, or 0.30–0.55 with friction.</p>
+        </details>
+      </article>
+
+      <article class="topic" id="compliance-real">
+        <h3>Admittance control on the Hexfellow</h3>
+        <div class="split">
+          <figure class="clip">
+            <div class="media"><video aria-label="Joint-space admittance" muted loop playsinline controls preload="metadata"><source src="videos/compliance_real.mp4" type="video/mp4"></video><div class="ph"><b>Compliant control on the real Hexfellow</b>add videos/compliance_real.mp4</div></div>
+            <figcaption><b>Joint-space admittance.</b> The robot yields to a push and returns to its original pose after release.</figcaption>
+          </figure>
+          <div>
+            <p>When a person pushed or pulled one arm, that arm yielded while the other held its pose. After release, the displaced arm returned to its original target.</p>
+            <p>Across 39 pushes, the arms recovered 90% of the displacement in <b>0.6–0.8&nbsp;s</b>. The live controller used the position and velocity model (<a href="#model">qv</a>).</p>
+          </div>
+        </div>
+        <dl class="specs">
+          <div><dt>Pushes on the real arm</dt><dd>39</dd></div>
+          <div><dt>Median joint travel</dt><dd>0.17–0.18 <span>rad</span></dd></div>
+          <div><dt>Settled position error</dt><dd>1–5 <span>mrad</span></dd></div>
+        </dl>
+        <h4>Resuming a reach after a push</h4>
+        <p>We also tested the controller during a reach for a bottle. Contact paused the planned motion. After release, the arm returned to the saved point and continued toward the bottle.</p>
+        <div class="pair">
+          <figure class="clip">
+            <div class="media ui"><video aria-label="Simulation" muted loop playsinline controls preload="metadata"><source src="videos/reach_pull_sim.mp4" type="video/mp4"></video><div class="ph"><b>Reach, pulled away, come back (simulation)</b>add videos/reach_pull_sim.mp4</div></div>
+            <figcaption><b>Simulation.</b> After the interruption, the arm reaches the bottle, grasps it and lifts it.</figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="media"><video aria-label="Real robot" muted loop playsinline controls preload="metadata"><source src="videos/reach_pull_real.mp4" type="video/mp4"></video><div class="ph"><b>Reach, pulled away, come back (real robot)</b>add videos/reach_pull_real.mp4</div></div>
+            <figcaption><b>Real robot.</b> The arm yields to the person’s hand, then resumes its reach toward the bottle.</figcaption>
+          </figure>
+        </div>
+      </article>
+      <details class="notes" id="conclusion">
+        <summary>What we learned and next steps</summary>
+        <div class="cols">
+          <div>
+            <h3>Difficulties</h3>
+            <ul>
+              <li><b>The model explained contact away.</b> With q<sub>cmd</sub>−q as an input, the PD term kp(q<sub>cmd</sub>−q) already carries part of every push, so NEXT under-reported contact by 31–49%.</li>
+              <li><b>Free motion was not free.</b> At the teleop reference pose the grippers sit 2&nbsp;cm from the torso column, and naive sweeps produced 55&nbsp;Nm of contact torque in the "contact-free" data.</li>
+              <li><b>Mirroring the right arm.</b> Its joint signs were derived from the CAD, not measured, and had to be checked joint by joint in the preview.</li>
+              <li><b>The Cartesian controller could not keep up on the robot.</b> Its IK solver assumed the simulated servo and stopped whenever a hand moved the arm faster than that; a spring–damper per joint needs no solver.</li>
+              <li><b>A held arm shook.</b> Held by a hand, the yielding arm oscillated at 1.2–1.5&nbsp;Hz, which a closed-loop simulation with a spring for the hand reproduced; a stronger damper on a pushed joint removed it.</li>
+              <li><b>Friction held the weight.</b> A weight hung during a hold changes nothing: static friction keeps the joints where they are. It had to go on before the final approach, paired with an unloaded hold reached from the same side.</li>
+              <li><b>Hardware details.</b> The J2 saddle-to-faceplate joint on the leader shoulder takes M2.5 screws, not the M3×10 in the assembly notes.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Limits and next steps</h3>
+            <ul>
+              <li>Static friction: at the same commanded pose the resting torque of left J1 was −6.0, −3.0 and −6.2&nbsp;Nm in three holds, which q and q̇ alone cannot tell apart; in the known-weight test, adding each joint's last motion direction resolved most of it. Without the tracking error, the hardware model's free-motion error (0.82&nbsp;Nm) is close to always predicting the mean torque (0.95&nbsp;Nm).</li>
+              <li>Fast shoves end a session on purpose: the position session's safety limits stop it when a hand moves a joint faster than about 0.6&nbsp;rad/s.</li>
+              <li>In simulation: one training run per variant, left arm only, 8.5 minutes of data and 14 evaluation pushes.</li>
+              <li>The grip triggers are not read yet, so the grippers cannot be teleoperated.</li>
+              <li>Next: debounce the direction input and retrain qv_dir, use it live in the compliance controller and the force feedback, add gravity compensation to the leader arms so the feedback is easier to feel, and repeat the weight test at more poses and on the right arm.</li>
+            </ul>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 </section>
@@ -700,6 +827,8 @@ footer p{margin:0 0 8px;max-width:80ch}
   </div>
 </section>
 
+</main>
+
 <footer>
   <div class="wrap">
     <p>We thank our mentor Haoru for advice throughout the project, and the course staff of EECS C106A/206A.</p>
@@ -732,8 +861,7 @@ footer p{margin:0 0 8px;max-width:80ch}
   // the dashed line sits at 1.0 on the track, which stops before the value column
   chart.querySelectorAll('.bars').forEach(b => {
     const tr = b.querySelector('.tr');
-    const place = () => { b.style.setProperty('--one', (tr.offsetWidth / MAX) / b.offsetWidth * 100); };
-    place();
+    const place = () => { if (b.offsetWidth) b.style.setProperty('--one', (tr.offsetWidth / MAX) / b.offsetWidth * 100); };
     new ResizeObserver(place).observe(b);
   });
   document.getElementById('gainScale').innerHTML = [0, 0.5, 1].map(v => `<span style="left:${pct(v)}%">${v === 1 ? '1.0' : v}</span>`).join('');
@@ -765,12 +893,13 @@ footer p{margin:0 0 8px;max-width:80ch}
       if (img.complete && img.naturalWidth === 0) m.classList.add('missing');
     }
   });
-  document.querySelectorAll('.photo img').forEach(img => img.addEventListener('error', () => { img.closest('figure').style.display = 'none'; }));
 
   // ---------- Play clips only while on screen ----------
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clipObs = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target;
-    if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+    if (!e.isIntersecting) v.pause();
+    else if (!reduce) v.play().catch(() => {});
   }), {threshold: 0.35});
   document.querySelectorAll('.clip video').forEach(v => clipObs.observe(v));
 
@@ -796,25 +925,44 @@ footer p{margin:0 0 8px;max-width:80ch}
     navigator.clipboard.writeText(text).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); }, () => { b.textContent = 'Select and copy'; });
   }));
 
-  // ---------- Active section in the nav ----------
-  const links = [...document.querySelectorAll('.nav .links a')];
-  const navObs = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    links.forEach(a => {
-      const on = a.getAttribute('href') === '#' + e.target.id;
-      a.classList.toggle('on', on);
-      if (on) {
-        // scroll only the link row sideways; scrollIntoView here can drag the whole page back to the sticky nav's resting place
-        const box = a.parentElement, l = a.offsetLeft - box.offsetLeft, r = l + a.offsetWidth;
-        if (l < box.scrollLeft || r > box.scrollLeft + box.clientWidth) box.scrollLeft = Math.max(0, l - 12);
+  // Highlight the visible chapter and its topic, even on very long sections.
+  const navGroups = [...document.querySelectorAll('.nav .links, .chapter-index ol')].map(menu => ({
+    menu,
+    items: [...menu.querySelectorAll('a')].map(link => ({link, target: document.querySelector(link.hash)}))
+  }));
+  const markLocation = () => {
+    const line = Math.max(120, window.innerHeight * 0.28);
+    for (const {menu, items} of navGroups) {
+      const current = items.findLast(({target}) => target.getBoundingClientRect().top <= line) || items[0];
+      for (const item of items) {
+        const link = item.link;
+        if (current !== item) {
+          if (link.hasAttribute('aria-current')) link.removeAttribute('aria-current');
+        } else if (!link.hasAttribute('aria-current')) {
+          link.setAttribute('aria-current', 'location');
+          if (menu.scrollWidth > menu.clientWidth) {
+            menu.scrollLeft = link.offsetLeft - (menu.clientWidth - link.offsetWidth) / 2;
+          }
+        }
       }
-    });
-  }), {rootMargin: '-45% 0px -50% 0px'});
-  links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) navObs.observe(s); });
+    }
+  };
+  addEventListener('scroll', markLocation, {passive: true});
+  addEventListener('resize', markLocation);
+  markLocation();
+
+  // Retain links to supporting material that now opens in a disclosure.
+  const openLinkedNote = () => {
+    const note = document.getElementById(location.hash.slice(1));
+    if (note instanceof HTMLDetailsElement) note.open = true;
+  };
+  addEventListener('hashchange', openLinkedNote);
+  openLinkedNote();
 
   // ---------- Hero: video if present, otherwise live torque traces ----------
   const hero = document.querySelector('.hero');
   const hv = document.getElementById('heroVideo');
+  if (reduce) hv.pause();
   const cv = document.getElementById('trace');
   const ctx = cv.getContext('2d');
   let playing = false, visible = true;
@@ -825,7 +973,6 @@ footer p{margin:0 0 8px;max-width:80ch}
   setTimeout(() => { if (hv.networkState === 3 && hv.readyState === 0) markMissing(); }, 1500);
   hv.addEventListener('playing', () => { playing = true; hero.classList.remove('novideo'); hv.style.display = ''; });
 
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const N = 7;
   let seed = 42;
   const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;

@@ -646,6 +646,7 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
       <h2 id="results-title">Results</h2>
       <nav aria-label="Results topics">
         <ol>
+          <li><a href="#next-estimate">External force estimate</a></li>
           <li><a href="#feedback-result">Force feedback</a></li>
           <li><a href="#weight">Stationary sensing</a></li>
           <li><a href="#compliance-real">Admittance control</a></li>
@@ -653,6 +654,15 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
       </nav>
     </div>
     <div class="topics" id="demos">
+      <article class="topic" id="next-estimate">
+        <h3>Estimating external force with NEXT</h3>
+        <p>Does the trained model see contact? An operator drove the right arm with the leader and pushed a box three times. NEXT’s estimate drops each time the gripper presses on the box and returns to zero when it lets go.</p>
+        <figure class="clip narrow">
+          <div class="media tall"><video aria-label="Estimated external torque while the right arm pushes a box" title="Click to pause or play" muted loop playsinline preload="metadata" onclick="this.paused?this.play():this.pause()" style="cursor:pointer"><source src="videos/teleop_in_contact.mp4" type="video/mp4"></video><div class="ph"><b>External force estimate</b>add videos/teleop_in_contact.mp4</div></div>
+          <figcaption><b>In contact.</b> Estimated external torque on the right arm, in N·m, during teleoperation.</figcaption>
+        </figure>
+      </article>
+
       <article class="topic" id="feedback-result">
         <h3>Feeling contact through the leader arm</h3>
         <div class="split">

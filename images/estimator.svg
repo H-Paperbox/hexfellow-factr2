@@ -1,0 +1,132 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 506" width="1000" height="506" role="img" aria-labelledby="name desc">
+<title id="name">External torque estimator</title>
+<desc id="desc">The arm reports joint position and velocity to the NEXT model. Measured torque bypasses NEXT. Subtract predicted free-motion torque from measured torque to obtain the motor reaction residual r. Freeze its median b at rest, then compute external joint torque b minus r. The same estimate feeds either leader feedback or admittance control.</desc>
+<defs>
+  <style>
+    text {font-family: "Helvetica Neue", Arial, sans-serif; fill:#1c2525; text-anchor:middle}
+    .title {font-weight:700;font-size:29px;letter-spacing:-.6px}
+    .section {font-size:24px;font-weight:700;letter-spacing:-.3px}
+    .label {font-size:22px;font-weight:650}
+    .small {font-size:19px;fill:#4b5958}
+    .tag {font-size:18px;font-weight:700;letter-spacing:1px}
+    .notation {color:#1c2525;fill:currentColor}
+    .notation text {fill:inherit;text-anchor:start}
+    .notation.teal {color:#126371}
+    .notation.orange {color:#b83904}
+    .math {font:italic 27px "STIXGeneral","Times New Roman",serif}
+    .sub {font-size:18px;font-style:normal}
+    .equation {font-size:30px}
+    .teal {fill:#126371}
+    .orange {fill:#b83904}
+    .white {fill:#fff}
+    .compact {font-size:20px;font-weight:650}
+    .flow {fill:none;stroke-linejoin:round;stroke-width:2.55}
+    .block {fill:#fff;stroke:#687575;stroke-width:1.8}
+    .robot {fill:#e9f5f5;stroke:#257681;stroke-width:1.8}
+    .estimate {fill:#fff1e8;stroke:#dd5518;stroke-width:1.9}
+    .target {fill:#f3f6f5;stroke:#a5b2af;stroke-width:1.6}
+    .group {fill:#f4f6f5;stroke:#a1afac;stroke-width:1.6;stroke-dasharray:6 5}
+    .dark {fill:#293a39;stroke:#293a39;stroke-width:2}
+    .left {text-anchor:start}
+  </style>
+  <marker id="ink" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#2e3939" d="M0 0 12 6 0 12Z"/></marker>
+  <marker id="data" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#136b76" d="M0 0 12 6 0 12Z"/></marker>
+  <marker id="torque" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#cf430c" d="M0 0 12 6 0 12Z"/></marker>
+  <marker id="soft" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#667674" d="M0 0 12 6 0 12Z"/></marker>
+  <!-- STIX italic outlines with fixed accents. The baseline is y=0. -->
+  <g id="q-dot">
+    <path d="M14.52 -12.84L12.33 -12.84L11.85 -11.37C11.55 -12.72 10.77 -13.23 9.54 -13.23C5.43 -13.23 0.75 -7.89 0.75 -3.15C0.75 -1.02 1.86 0.33 3.75 0.33C6.06 0.33 7.59 -0.78 9.99 -4.59L7.29 4.11C6.96 5.22 6.45 5.67 4.56 5.79L4.56 6.27L11.67 6.27L11.67 5.79L11.22 5.79C10.11 5.79 9.51 5.43 9.51 4.86C9.51 4.77 9.54 4.65 9.57 4.53ZM11.4 -10.77C11.4 -8.28 9.42 -4.11 7.38 -2.34C6.6 -1.65 5.67 -1.26 4.92 -1.26C3.81 -1.26 3.33 -2.16 3.33 -3.57C3.33 -6.06 4.8 -9.15 6.84 -11.1C7.8 -12 8.76 -12.57 9.63 -12.57C10.62 -12.57 11.4 -11.76 11.4 -10.77Z"/>
+    <circle cx="7.65" cy="-17.8" r="2"/>
+  </g>
+  <g id="tau-hat">
+    <path d="M12.78 -12.84L6.24 -12.84C3.24 -12.84 1.17 -9.93 0.36 -7.98L0.84 -7.98C1.71 -9.54 3.09 -10.62 4.71 -10.62L6.54 -10.62C5.13 -7.53 3.6 -3.99 3.6 -1.8C3.6 -0.51 4.11 0.33 5.52 0.33C7.44 0.33 9.18 -1.68 9.87 -4.02L9.39 -4.02C8.88 -2.94 7.89 -1.95 7.14 -1.95C6.36 -1.95 6.06 -2.58 6.06 -3.48C6.06 -3.9 6.06 -5.85 8.16 -10.62L12.15 -10.62Z"/>
+    <path d="M1.4 -16.1 6.6 -19.25 11.8 -16.1" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</defs>
+<rect width="1000" height="506" fill="#fff"/>
+<!-- Figure title and signal key -->
+<g>
+  <rect x="28" y="24" width="46" height="35" rx="6" fill="#c94008"/>
+  <text x="51" y="48" class="tag white">05</text>
+  <text x="90" y="51" class="title left">External torque estimator</text>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M576 42h34"/>
+  <text x="622" y="49" class="small teal left">Joint data</text>
+  <path class="flow" stroke="#cf430c" marker-end="url(#torque)" d="M743 42h34"/>
+  <text x="789" y="49" class="small orange left">Contact torque</text>
+  <path d="M28 81H972" stroke="#d9e0dd" stroke-width="1.6"/>
+</g>
+<!-- Arm measurements and model prediction -->
+<g>
+  <rect class="robot" x="28" y="148" width="185" height="86" rx="10"/>
+  <text x="120.5" y="188" class="label">Hexfellow</text>
+  <text x="120.5" y="214" class="small ">Joint readings</text>
+  <text x="121" y="115" class="small ">Human push</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M121 125V147"/>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M213 191H301"/>
+  <g class="notation teal" transform="translate(237 175)" aria-label="Position and velocity">
+    <text x="0" y="0" class="math">q,</text>
+    <use xlink:href="#q-dot" transform="translate(27 0) scale(.9)"/>
+  </g>
+  <rect class="block" x="302" y="148" width="183" height="86" rx="10"/>
+  <text x="393.5" y="188" class="label">NEXT LSTM</text>
+  <text x="393.5" y="214" class="small ">50 samples</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M394 234V326"/>
+  <g class="notation" transform="translate(424 282)" aria-label="Estimated free-motion torque">
+    <use xlink:href="#tau-hat" transform="translate(0 0) scale(.9)"/>
+    <text x="12" y="6" class="math sub">free</text>
+  </g>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M121 234V347H373"/>
+  <text x="232" y="330" class="math teal">τ<tspan class="sub" dy="6">motor</tspan><tspan dy="-6">&#x200B;</tspan></text>
+  <circle class="block" cx="394" cy="347" r="20"/>
+  <text x="394" y="355" class="label">Σ</text>
+  <text x="359" y="337" class="label">+</text>
+  <text x="412" y="316" class="label">−</text>
+</g>
+<!-- At startup only, store b as the stationary median of r -->
+<g>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M414 347H537"/>
+  <text x="456" y="329" class="math ">r</text>
+  <path class="flow" stroke="#667674" stroke-dasharray="7 6" marker-end="url(#soft)" d="M500 347V270H584V235"/>
+  <circle cx="500" cy="347" r="4.8" fill="#2e3939"/>
+  <rect class="target" x="538" y="148" width="168" height="86" rx="10"/>
+  <text x="622" y="188" class="label">Startup bias</text>
+  <text x="622" y="214" class="small ">Median of r</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M661 234V303"/>
+  <text x="680" y="277" class="math ">b</text>
+  <rect class="block" x="538" y="304" width="168" height="86" rx="10"/>
+  <text x="622" y="341" class="label">Bias &amp; sign</text>
+  <text x="622" y="371" class="math ">b − r</text>
+</g>
+<!-- One torque estimate, two applications -->
+<g>
+  <path class="flow" stroke="#cf430c" marker-end="url(#torque)" d="M706 347H795"/>
+  <g class="notation orange" transform="translate(718 328)" aria-label="Estimated external torque">
+    <use xlink:href="#tau-hat" transform="translate(0 0) scale(.9)"/>
+    <text x="12" y="6" class="math sub">ext</text>
+  </g>
+  <path class="flow" stroke="#cf430c" marker-end="url(#torque)" d="M766 347V191H795"/>
+  <circle cx="766" cy="347" r="4.8" fill="#cf430c"/>
+  <rect class="estimate" x="796" y="148" width="176" height="86" rx="10"/>
+  <text x="884" y="181" class="tag orange">06 · LEADER</text>
+  <text x="884" y="210" class="compact orange">Force feedback</text>
+  <rect class="estimate" x="796" y="304" width="176" height="86" rx="10"/>
+  <text x="884" y="337" class="tag orange">07 · ROBOT</text>
+  <text x="884" y="366" class="label orange">Admittance</text>
+</g>
+<!-- Robot sign convention -->
+<g>
+  <path d="M28 422H972" stroke="#d9e0dd" stroke-width="1.6"/>
+  <g class="notation" transform="translate(101 473)" aria-label="Estimated external torque = −(motor torque − predicted free torque − bias)">
+    <use xlink:href="#tau-hat" transform="translate(0 0)"/>
+    <text x="13" y="6" class="math sub">ext</text>
+    <text x="44" y="0" class="math equation">= −(</text>
+    <text x="108" y="0" class="math equation">τ</text>
+    <text x="121" y="6" class="math sub">motor</text>
+    <text x="173" y="0" class="math equation">−</text>
+    <use xlink:href="#tau-hat" transform="translate(200 0)"/>
+    <text x="213" y="6" class="math sub">free</text>
+    <text x="250" y="0" class="math equation">− b)</text>
+  </g>
+  <text x="713" y="471" class="small ">Estimated torque on each joint, in N·m</text>
+</g>
+</svg>

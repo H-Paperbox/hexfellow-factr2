@@ -1,0 +1,193 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 952" width="1000" height="952" role="img" aria-labelledby="name desc">
+<title id="name">Admittance control</title>
+<desc id="desc">For a fixed target, estimator 05 drives a low-pass filter, a speed-dependent deadband and a joint admittance model. Add its angular offset to the goal and limit the reference sent to the arm. For the bottle reach, one admittance control loop takes the planned target and the same torque estimate. Contact pauses the trajectory. After release, motion resumes only when the arm rejoins the saved point.</desc>
+<defs>
+  <style>
+    text {font-family: "Helvetica Neue", Arial, sans-serif; fill:#1c2525; text-anchor:middle}
+    .title {font-weight:700;font-size:29px;letter-spacing:-.6px}
+    .section {font-size:24px;font-weight:700;letter-spacing:-.3px}
+    .label {font-size:22px;font-weight:650}
+    .small {font-size:19px;fill:#4b5958}
+    .tag {font-size:18px;font-weight:700;letter-spacing:1px}
+    .notation {color:#1c2525;fill:currentColor}
+    .notation text {fill:inherit;text-anchor:start}
+    .notation.teal {color:#126371}
+    .notation.orange {color:#b83904}
+    .math {font:italic 27px "STIXGeneral","Times New Roman",serif}
+    .sub {font-size:18px;font-style:normal}
+    .equation {font-size:30px}
+    .teal {fill:#126371}
+    .orange {fill:#b83904}
+    .white {fill:#fff}
+    .compact {font-size:20px;font-weight:650}
+    .flow {fill:none;stroke-linejoin:round;stroke-width:2.55}
+    .block {fill:#fff;stroke:#687575;stroke-width:1.8}
+    .robot {fill:#e9f5f5;stroke:#257681;stroke-width:1.8}
+    .estimate {fill:#fff1e8;stroke:#dd5518;stroke-width:1.9}
+    .target {fill:#f3f6f5;stroke:#a5b2af;stroke-width:1.6}
+    .group {fill:#f4f6f5;stroke:#a1afac;stroke-width:1.6;stroke-dasharray:6 5}
+    .dark {fill:#293a39;stroke:#293a39;stroke-width:2}
+    .left {text-anchor:start}
+  </style>
+  <marker id="ink" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#2e3939" d="M0 0 12 6 0 12Z"/></marker>
+  <marker id="data" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#136b76" d="M0 0 12 6 0 12Z"/></marker>
+  <marker id="torque" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#cf430c" d="M0 0 12 6 0 12Z"/></marker>
+  <marker id="soft" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#667674" d="M0 0 12 6 0 12Z"/></marker>
+  <!-- STIX italic outlines with fixed accents. The baseline is y=0. -->
+  <path id="joint-q" d="M14.52 -12.84L12.33 -12.84L11.85 -11.37C11.55 -12.72 10.77 -13.23 9.54 -13.23C5.43 -13.23 0.75 -7.89 0.75 -3.15C0.75 -1.02 1.86 0.33 3.75 0.33C6.06 0.33 7.59 -0.78 9.99 -4.59L7.29 4.11C6.96 5.22 6.45 5.67 4.56 5.79L4.56 6.27L11.67 6.27L11.67 5.79L11.22 5.79C10.11 5.79 9.51 5.43 9.51 4.86C9.51 4.77 9.54 4.65 9.57 4.53ZM11.4 -10.77C11.4 -8.28 9.42 -4.11 7.38 -2.34C6.6 -1.65 5.67 -1.26 4.92 -1.26C3.81 -1.26 3.33 -2.16 3.33 -3.57C3.33 -6.06 4.8 -9.15 6.84 -11.1C7.8 -12 8.76 -12.57 9.63 -12.57C10.62 -12.57 11.4 -11.76 11.4 -10.77Z"/>
+  <path id="delta" d="M15.78 -0L11.82 -20.04L11.04 -20.04L-0.96 -0ZM12.33 -2.82L2.07 -2.82L9.72 -15.78Z"/>
+  <g id="q-ddot">
+    <use xlink:href="#joint-q"/>
+    <circle cx="4.15" cy="-17.8" r="1.86"/><circle cx="11.15" cy="-17.8" r="1.86"/>
+  </g>
+  <g id="q-dot">
+    <use xlink:href="#joint-q"/>
+    <circle cx="7.65" cy="-17.8" r="2"/>
+  </g>
+  <g id="tau-hat">
+    <path d="M12.78 -12.84L6.24 -12.84C3.24 -12.84 1.17 -9.93 0.36 -7.98L0.84 -7.98C1.71 -9.54 3.09 -10.62 4.71 -10.62L6.54 -10.62C5.13 -7.53 3.6 -3.99 3.6 -1.8C3.6 -0.51 4.11 0.33 5.52 0.33C7.44 0.33 9.18 -1.68 9.87 -4.02L9.39 -4.02C8.88 -2.94 7.89 -1.95 7.14 -1.95C6.36 -1.95 6.06 -2.58 6.06 -3.48C6.06 -3.9 6.06 -5.85 8.16 -10.62L12.15 -10.62Z"/>
+    <path d="M1.4 -16.1 6.6 -19.25 11.8 -16.1" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</defs>
+<rect width="1000" height="952" fill="#fff"/>
+<!-- Figure title and signal key -->
+<g>
+  <rect x="28" y="24" width="46" height="35" rx="6" fill="#c94008"/>
+  <text x="51" y="48" class="tag white">07</text>
+  <text x="90" y="51" class="title left">Admittance control</text>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M576 42h34"/>
+  <text x="622" y="49" class="small teal left">Joint data</text>
+  <path class="flow" stroke="#cf430c" marker-end="url(#torque)" d="M743 42h34"/>
+  <text x="789" y="49" class="small orange left">Contact torque</text>
+  <path d="M28 81H972" stroke="#d9e0dd" stroke-width="1.6"/>
+</g>
+<!-- A. Holding a fixed joint target -->
+<g>
+  <rect class="dark" x="28" y="101" width="33" height="33" rx="6"/>
+  <text x="45" y="124" class="tag white">A</text>
+  <text x="76" y="126" class="section left">Holding a fixed pose</text>
+  <rect class="group" x="22" y="166" width="690" height="126" rx="13"/>
+  <rect class="block" x="40" y="192" width="164" height="82" rx="10"/>
+  <text x="122" y="226" class="label">6 Hz filter</text>
+  <text x="122" y="253" class="small ">then deadband</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M204 233H289"/>
+  <text x="247" y="216" class="math ">τ<tspan class="sub" dy="6">drive</tspan><tspan dy="-6">&#x200B;</tspan></text>
+  <rect class="block" x="290" y="192" width="169" height="82" rx="10"/>
+  <text x="375" y="226" class="label">Joint model</text>
+  <text x="375" y="256" class="math ">M, D, K</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M459 233H530"/>
+  <text x="481" y="216" class="math ">Δq</text>
+  <circle class="block" cx="551" cy="233" r="20"/>
+  <text x="551" y="241" class="label">Σ</text>
+  <text x="516" y="223" class="label">+</text>
+  <text x="569" y="202" class="label">+</text>
+  <text x="505" y="129" class="small ">Held goal</text>
+  <text x="580" y="130" class="math ">q<tspan class="sub" dy="6">d</tspan><tspan dy="-6">&#x200B;</tspan></text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M551 141V212"/>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M571 233H603"/>
+  <rect class="block" x="604" y="192" width="90" height="82" rx="10"/>
+  <text x="649" y="241" class="compact">Limits</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M694 233H781"/>
+  <text x="740" y="216" class="math ">q<tspan class="sub" dy="6">ref</tspan><tspan dy="-6">&#x200B;</tspan></text>
+  <rect class="robot" x="782" y="190" width="190" height="86" rx="10"/>
+  <text x="877" y="230" class="label">Hexfellow</text>
+  <text x="877" y="256" class="small ">Position servos</text>
+  <text x="877" y="142" class="small ">Human push</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M877 153v36"/>
+</g>
+<!-- A. Position feedback, speed input and external torque path -->
+<g>
+  <rect class="estimate" x="782" y="374" width="190" height="84" rx="10"/>
+  <text x="877" y="410" class="tag orange">05 · NEXT</text>
+  <text x="877" y="437" class="label orange">Estimator</text>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M877 276 V373"/>
+  <g class="notation teal" transform="translate(752 349)" aria-label="Position, velocity and motor torque">
+    <text x="0" y="0" class="math">q,</text>
+    <use xlink:href="#q-dot" transform="translate(27 0) scale(.9)"/>
+    <text x="41" y="0" class="math">, τ</text>
+    <text x="66" y="6" class="math sub">motor</text>
+  </g>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M877 316H159V275"/>
+  <circle cx="877" cy="316" r="4.8" fill="#136b76"/>
+  <g class="notation teal" transform="translate(247 343)" aria-label="Joint speed">
+    <path d="M-11 -19h1.45V5h-1.45ZM9.55 -19H11V5H9.55Z"/>
+    <use xlink:href="#q-dot" transform="translate(-6.75 0) scale(.9)"/>
+  </g>
+  <path class="flow" stroke="#cf430c" marker-end="url(#torque)" d="M782 416H82V275"/>
+  <g class="notation orange" transform="translate(722 396)" aria-label="Estimated external torque">
+    <use xlink:href="#tau-hat" transform="translate(0 0) scale(.9)"/>
+    <text x="12" y="6" class="math sub">ext</text>
+  </g>
+  <g class="notation" transform="translate(208 390)" aria-label="M times joint acceleration offset + D times velocity offset + K times position offset = drive torque">
+    <text x="0" y="0" class="math equation">M</text>
+    <use xlink:href="#delta" transform="translate(33 0)"/>
+    <use xlink:href="#q-ddot" transform="translate(51 0)"/>
+    <text x="75" y="0" class="math equation">+</text>
+    <text x="103" y="0" class="math equation">D</text>
+    <use xlink:href="#delta" transform="translate(131 0)"/>
+    <use xlink:href="#q-dot" transform="translate(149 0)"/>
+    <text x="173" y="0" class="math equation">+</text>
+    <text x="201" y="0" class="math equation">K</text>
+    <use xlink:href="#delta" transform="translate(227 0)"/>
+    <use xlink:href="#joint-q" transform="translate(245 0)"/>
+    <text x="269" y="0" class="math equation">=</text>
+    <text x="297" y="0" class="math equation">τ</text>
+    <text x="310" y="6" class="math sub">drive</text>
+  </g>
+</g>
+<!-- B. Bottle approach with the admittance loop shown as a single block -->
+<g>
+  <path d="M28 493H972" stroke="#d9e0dd" stroke-width="1.6"/>
+  <rect class="dark" x="28" y="515" width="33" height="33" rx="6"/>
+  <text x="45" y="538" class="tag white">B</text>
+  <text x="76" y="540" class="section left">Reaching for the bottle</text>
+  <rect class="block" x="28" y="603" width="181" height="86" rx="10"/>
+  <text x="118" y="643" class="compact">Camera + YOLO</text>
+  <text x="118" y="669" class="small ">Stereo depth</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M209 646H269"/>
+  <text x="239" y="628" class="math ">p*</text>
+  <rect class="block" x="270" y="603" width="163" height="86" rx="10"/>
+  <text x="351.5" y="643" class="label">Path planner</text>
+  <text x="351.5" y="669" class="small ">Reach progress</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M433 646H522"/>
+  <text x="479" y="628" class="math ">x<tspan class="sub" dy="6">plan</tspan><tspan dy="-6">&#x200B;</tspan></text>
+  <rect class="dark" x="523" y="587" width="185" height="118" rx="10"/>
+  <text x="615" y="623" class="label white">Admittance</text>
+  <text x="615" y="650" class="label white">control loop</text>
+  <text x="615" y="680" class="small white">Includes IK</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M708 646H781"/>
+  <text x="746" y="628" class="math ">q<tspan class="sub" dy="6">ref</tspan><tspan dy="-6">&#x200B;</tspan></text>
+  <rect class="robot" x="782" y="603" width="190" height="86" rx="10"/>
+  <text x="877" y="643" class="label">Hexfellow</text>
+  <text x="877" y="669" class="small ">Position servos</text>
+  <text x="877" y="555" class="small ">Human push</text>
+  <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M877 566v36"/>
+</g>
+<!-- B. Freeze path progress on contact and resume only after rejoining -->
+<g>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M877 689 V800"/>
+  <g class="notation teal" transform="translate(752 753.5)" aria-label="Position, velocity and motor torque">
+    <text x="0" y="0" class="math">q,</text>
+    <use xlink:href="#q-dot" transform="translate(27 0) scale(.9)"/>
+    <text x="41" y="0" class="math">, τ</text>
+    <text x="66" y="6" class="math sub">motor</text>
+  </g>
+  <rect class="estimate" x="782" y="801" width="190" height="84" rx="10"/>
+  <text x="877" y="837" class="tag orange">05 · NEXT</text>
+  <text x="877" y="864" class="label orange">Estimator</text>
+  <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M877 728H667V706"/>
+  <circle cx="877" cy="728" r="4.8" fill="#136b76"/>
+  <g class="notation teal" transform="translate(655 770)" aria-label="Position and velocity">
+    <text x="0" y="0" class="math">q,</text>
+    <use xlink:href="#q-dot" transform="translate(27 0) scale(.9)"/>
+  </g>
+  <path class="flow" stroke="#cf430c" marker-end="url(#torque)" d="M782 843H603V706"/>
+  <g class="notation orange" transform="translate(688 821)" aria-label="Estimated external torque">
+    <use xlink:href="#tau-hat" transform="translate(0 0) scale(.9)"/>
+    <text x="12" y="6" class="math sub">ext</text>
+  </g>
+  <path class="flow" stroke="#667674" stroke-dasharray="7 6" marker-end="url(#soft)" d="M550 705V792H351V690"/>
+  <text x="450" y="824" class="small ">Pause / resume</text>
+  <text x="500" y="923" class="small ">A push pauses the reach. After release, the arm returns to the saved point before continuing.</text>
+</g>
+</svg>

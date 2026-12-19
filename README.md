@@ -43,11 +43,11 @@ PNG files work as well. The image scales to the full article width and retains i
 | Introduction | Five clips from Implementation and Results show teleoperation, force feedback, data collection, fixed-point compliance and the reaching task. |
 | Design · Leader arms | `images/leader_cad.png` from the [leader CAD project](https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design) (`Images/Bimanual_symmetric_overview.png`) |
 | Design · Simulation | `videos/leader_to_sim.mp4`, `videos/push_truth_vs_est.mp4` |
-| Design · Control panel | `images/teleop_panel.png`, an offline rendering of the [panel templates](https://github.com/RenoZhao19/HexFellow_MacOS_Sim/tree/teleop/scripts/panel) |
+| Design · Control panel | `images/panel_connection.webp`, `panel_trajectory.webp`, `panel_teleop.webp`, `panel_compliance.webp`, `panel_grasp.webp`: screenshots of the five panel pages, shown one at a time |
 | Design · Compliant controller | `videos/compliance_trajectory.mp4` in the expandable simulation notes |
 | Implementation · 3D printing | `images/leader_arms_tripod.jpg`, `images/leader_left_reference.jpg` |
 | Implementation · Teleoperation and training | `videos/teleop_real.mp4`, `videos/next_real_free.mp4` |
-| Results · Feedback and stationary sensing | `videos/force_feedback_real.mp4`, `images/weight_truth_vs_estimate.png` |
+| Results · Feedback and stationary sensing | `videos/force_feedback_real.mp4`, `videos/next_monitor_push.mp4` (camera clip over the estimated torque of each arm, 8:7), `images/weight_truth_vs_estimate.png` |
 | Results · Admittance | `videos/compliance_real.mp4`, `videos/reach_pull_sim.mp4`, `videos/reach_pull_real.mp4` |
 
 ### Compress videos before committing

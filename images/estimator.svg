@@ -34,8 +34,9 @@
   <marker id="torque" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#cf430c" d="M0 0 12 6 0 12Z"/></marker>
   <marker id="soft" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path fill="#667674" d="M0 0 12 6 0 12Z"/></marker>
   <!-- STIX italic outlines with fixed accents. The baseline is y=0. -->
+  <path id="joint-q" d="M14.52 -12.84L12.33 -12.84L11.85 -11.37C11.55 -12.72 10.77 -13.23 9.54 -13.23C5.43 -13.23 0.75 -7.89 0.75 -3.15C0.75 -1.02 1.86 0.33 3.75 0.33C6.06 0.33 7.59 -0.78 9.99 -4.59L7.29 4.11C6.96 5.22 6.45 5.67 4.56 5.79L4.56 6.27L11.67 6.27L11.67 5.79L11.22 5.79C10.11 5.79 9.51 5.43 9.51 4.86C9.51 4.77 9.54 4.65 9.57 4.53ZM11.4 -10.77C11.4 -8.28 9.42 -4.11 7.38 -2.34C6.6 -1.65 5.67 -1.26 4.92 -1.26C3.81 -1.26 3.33 -2.16 3.33 -3.57C3.33 -6.06 4.8 -9.15 6.84 -11.1C7.8 -12 8.76 -12.57 9.63 -12.57C10.62 -12.57 11.4 -11.76 11.4 -10.77Z"/>
   <g id="q-dot">
-    <path d="M14.52 -12.84L12.33 -12.84L11.85 -11.37C11.55 -12.72 10.77 -13.23 9.54 -13.23C5.43 -13.23 0.75 -7.89 0.75 -3.15C0.75 -1.02 1.86 0.33 3.75 0.33C6.06 0.33 7.59 -0.78 9.99 -4.59L7.29 4.11C6.96 5.22 6.45 5.67 4.56 5.79L4.56 6.27L11.67 6.27L11.67 5.79L11.22 5.79C10.11 5.79 9.51 5.43 9.51 4.86C9.51 4.77 9.54 4.65 9.57 4.53ZM11.4 -10.77C11.4 -8.28 9.42 -4.11 7.38 -2.34C6.6 -1.65 5.67 -1.26 4.92 -1.26C3.81 -1.26 3.33 -2.16 3.33 -3.57C3.33 -6.06 4.8 -9.15 6.84 -11.1C7.8 -12 8.76 -12.57 9.63 -12.57C10.62 -12.57 11.4 -11.76 11.4 -10.77Z"/>
+    <use xlink:href="#joint-q"/>
     <circle cx="7.65" cy="-17.8" r="2"/>
   </g>
   <g id="tau-hat">
@@ -64,7 +65,8 @@
   <path class="flow" stroke="#2e3939" marker-end="url(#ink)" d="M121 125V147"/>
   <path class="flow" stroke="#136b76" marker-end="url(#data)" d="M213 191H301"/>
   <g class="notation teal" transform="translate(237 175)" aria-label="Position and velocity">
-    <text x="0" y="0" class="math">q,</text>
+    <use xlink:href="#joint-q" transform="scale(.9)"/>
+    <text x="14" y="0" class="math">,</text>
     <use xlink:href="#q-dot" transform="translate(27 0) scale(.9)"/>
   </g>
   <rect class="block" x="302" y="148" width="183" height="86" rx="10"/>

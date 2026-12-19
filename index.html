@@ -117,7 +117,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 .reel-track:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .reel .slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
 .reel .slide figcaption{margin-top:12px;font-size:16.5px;color:var(--ink);text-align:center;text-wrap:balance}
-.reel-nav{position:absolute;inset:0 0 auto 0;aspect-ratio:4/3;display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none}
+.reel-nav{position:absolute;inset:0 0 auto 0;aspect-ratio:var(--ratio,4/3);display:flex;align-items:center;justify-content:space-between;padding:0 12px;pointer-events:none}
 .reel-nav button{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;transition:opacity .2s,background .2s}
 .reel-nav button:hover,.reel-nav button:focus-visible{background:#fff;outline:2px solid var(--accent);outline-offset:2px}
 .reel-nav button[disabled]{opacity:0;pointer-events:none}
@@ -126,6 +126,11 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 .reel-dots button{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .reel-dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--edge);transition:background .2s,transform .2s}
 .reel-dots button[aria-current="true"]::before{background:var(--accent);transform:scale(1.25)}
+.reel.shots{--ratio:2000/1044;max-width:none;margin:22px 0 0}
+.reel.shots .shot{display:block;aspect-ratio:var(--ratio);background:#0f1726;border-radius:10px;overflow:hidden}
+.topic .reel.shots .shot img{width:100%;height:100%;object-fit:contain;object-position:top;border-radius:0}
+.topic .reel.shots .slide{margin:0}
+.reel.shots .slide figcaption{font-size:15px}
 </style>
 <main>
 <section class="paper wrap" id="intro">
@@ -193,6 +198,9 @@ figure{margin:0}
 .missing video,.missing img{visibility:hidden}
 .media.plain{background:#fff}
 .media.plain video{object-fit:contain}
+.media.tall{aspect-ratio:8/7;background:#fbfbfb}
+.media.tall video{object-fit:contain}
+.topic figure.narrow{max-width:680px;margin-inline:auto}
 /* Each chapter has its own list of topics alongside the article. */
 .chapter{padding-block:clamp(52px,6vw,90px);border-top:1px solid var(--line)}
 .chapter .wrap{max-width:1260px;padding-inline:clamp(20px,5vw,72px);display:grid;grid-template-columns:clamp(220px,19vw,250px) minmax(0,1fr);gap:clamp(32px,5.5vw,82px)}
@@ -430,10 +438,35 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
       <article class="topic" id="panel">
         <h3>Control panel design</h3>
         <p>With both hands on the leaders, the operator needs someone else to watch the robot and manage each recording. Our browser panel runs one activity at a time and keeps connection status and the stop control visible on every page.</p>
-        <figure>
-          <a class="illustration" href="images/teleop_panel.png"><img src="images/teleop_panel.png" width="1340" height="606" loading="lazy" alt="Teleop panel with arm selection, hold and resume, a force feedback toggle and separate recording controls"></a>
-          <figcaption>The Teleop page before connection. Recording controls are separate so the team can collect several takes without restarting the session.</figcaption>
-        </figure>
+        <div class="reel shots">
+          <div class="reel-track" tabindex="0" aria-label="Control panel pages, scroll sideways">
+            <figure class="slide">
+              <a class="illustration shot" href="images/panel_connection.webp"><img src="images/panel_connection.webp" width="2000" height="1044" alt="Connection page of the control panel"></a>
+              <figcaption>Connection finds both arms and the lift, checks each one, and can release, calibrate or reset an arm.</figcaption>
+            </figure>
+            <figure class="slide">
+              <a class="illustration shot" href="images/panel_trajectory.webp"><img src="images/panel_trajectory.webp" width="2000" height="1044" alt="Trajectory page of the control panel"></a>
+              <figcaption>Trajectory previews a scripted motion in simulation before the robot replays and records it.</figcaption>
+            </figure>
+            <figure class="slide">
+              <a class="illustration shot" href="images/panel_teleop.webp"><img src="images/panel_teleop.webp" width="2000" height="1044" alt="Teleop page of the control panel"></a>
+              <figcaption>Teleop drives the robot from the leader arms, with speed limits and optional force feedback, and keeps each take as training or validation data.</figcaption>
+            </figure>
+            <figure class="slide">
+              <a class="illustration shot" href="images/panel_compliance.webp"><img src="images/panel_compliance.webp" width="2000" height="1044" alt="Compliance page of the control panel"></a>
+              <figcaption>Compliance shows NEXT’s estimate, then lets the chosen arm yield, with stiffness and deadband set per joint.</figcaption>
+            </figure>
+            <figure class="slide">
+              <a class="illustration shot" href="images/panel_grasp.webp"><img src="images/panel_grasp.webp" width="2000" height="1044" alt="Grasp page of the control panel"></a>
+              <figcaption>Grasp runs the reach-for-the-bottle demo from the head camera, yielding to pushes on the way.</figcaption>
+            </figure>
+          </div>
+          <div class="reel-nav">
+            <button type="button" class="prev" aria-label="Previous page" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="next" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="reel-dots"><button type="button" aria-label="Page 1 of 5" aria-current="true"></button><button type="button" aria-label="Page 2 of 5"></button><button type="button" aria-label="Page 3 of 5"></button><button type="button" aria-label="Page 4 of 5"></button><button type="button" aria-label="Page 5 of 5"></button></div>
+        </div>
         <ul class="checks">
           <li><b>Connection</b> identifies the controllers and checks both arms before the operator confirms the session.</li>
           <li><b>Trajectory and Teleop</b> let the team preview a scripted movement or guide the robot by hand, then review the recordings for contact.</li>
@@ -636,6 +669,11 @@ python -m hexfellow_deploy.next_sim_eval data/eval_push.h5 --arms left --output 
 
       <article class="topic" id="weight">
         <h3>Stationary force sensing with known weights</h3>
+        <p>With the robot holding one pose, we pushed each arm in turn. NEXT’s estimate rises with every push and changes sign with the direction of the push.</p>
+        <figure class="clip narrow">
+          <div class="media tall"><video aria-label="Estimated external torque while the arms are pushed" title="Click to pause or play" muted loop playsinline preload="metadata" onclick="this.paused?this.play():this.pause()" style="cursor:pointer"><source src="videos/next_monitor_push.mp4" type="video/mp4"></video><div class="ph"><b>Stationary sensing</b>add videos/next_monitor_push.mp4</div></div>
+          <figcaption><b>Stationary sensing.</b> Estimated external torque on each arm, in N·m, while the robot holds still.</figcaption>
+        </figure>
         <p>Could NEXT detect a load while the robot held still? We hung 0.77&nbsp;kg and 1.54&nbsp;kg from the left wrist and compared the estimated joint torques with the torques each weight should produce.</p>
         <p>Static friction masked a weight added after the arm stopped. We attached each weight <b>before the final approach</b>, then reached the same pose from both directions, with and without the load.</p>
         <figure>
@@ -903,11 +941,11 @@ footer p{margin:0 0 8px;max-width:80ch}
   }), {threshold: 0.35});
   document.querySelectorAll('.clip video').forEach(v => clipObs.observe(v));
 
-  // ---------- Video reel: one clip at a time, sideways scroll ----------
-  const track = document.querySelector('.reel-track');
-  if (track) {
-    const slides = [...track.children], dots = [...document.querySelectorAll('.reel-dots button')];
-    const prev = document.querySelector('.reel-nav .prev'), next = document.querySelector('.reel-nav .next');
+  // ---------- Reels: one slide at a time, sideways scroll ----------
+  document.querySelectorAll('.reel').forEach(reel => {
+    const track = reel.querySelector('.reel-track');
+    const slides = [...track.children], dots = [...reel.querySelectorAll('.reel-dots button')];
+    const prev = reel.querySelector('.reel-nav .prev'), next = reel.querySelector('.reel-nav .next');
     const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
     const at = () => slides.reduce((best, sl, i) => Math.abs(sl.offsetLeft - track.scrollLeft) < Math.abs(slides[best].offsetLeft - track.scrollLeft) ? i : best, 0);
     const go = i => track.scrollTo({left: slides[Math.max(0, Math.min(slides.length - 1, i))].offsetLeft, behavior: calm ? 'auto' : 'smooth'});
@@ -917,7 +955,7 @@ footer p{margin:0 0 8px;max-width:80ch}
     next.addEventListener('click', () => go(at() + 1));
     dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
     mark();
-  }
+  });
 
   // ---------- Copy buttons ----------
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {

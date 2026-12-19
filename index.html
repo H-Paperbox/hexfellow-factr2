@@ -32,8 +32,14 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!-- STIX italic outlines with fixed accents. The baseline is y=0. -->
+  <defs>
+    <path id="joint-q" d="M14.52 -12.84L12.33 -12.84L11.85 -11.37C11.55 -12.72 10.77 -13.23 9.54 -13.23C5.43 -13.23 0.75 -7.89 0.75 -3.15C0.75 -1.02 1.86 0.33 3.75 0.33C6.06 0.33 7.59 -0.78 9.99 -4.59L7.29 4.11C6.96 5.22 6.45 5.67 4.56 5.79L4.56 6.27L11.67 6.27L11.67 5.79L11.22 5.79C10.11 5.79 9.51 5.43 9.51 4.86C9.51 4.77 9.54 4.65 9.57 4.53ZM11.4 -10.77C11.4 -8.28 9.42 -4.11 7.38 -2.34C6.6 -1.65 5.67 -1.26 4.92 -1.26C3.81 -1.26 3.33 -2.16 3.33 -3.57C3.33 -6.06 4.8 -9.15 6.84 -11.1C7.8 -12 8.76 -12.57 9.63 -12.57C10.62 -12.57 11.4 -11.76 11.4 -10.77Z"/>
+  </defs>
+  <symbol id="q" viewBox="0 -22 15 30">
+    <use href="#joint-q"/>
+  </symbol>
   <symbol id="q-dot" viewBox="0 -22 15 30">
-    <path d="M14.52 -12.84L12.33 -12.84L11.85 -11.37C11.55 -12.72 10.77 -13.23 9.54 -13.23C5.43 -13.23 0.75 -7.89 0.75 -3.15C0.75 -1.02 1.86 0.33 3.75 0.33C6.06 0.33 7.59 -0.78 9.99 -4.59L7.29 4.11C6.96 5.22 6.45 5.67 4.56 5.79L4.56 6.27L11.67 6.27L11.67 5.79L11.22 5.79C10.11 5.79 9.51 5.43 9.51 4.86C9.51 4.77 9.54 4.65 9.57 4.53ZM11.4 -10.77C11.4 -8.28 9.42 -4.11 7.38 -2.34C6.6 -1.65 5.67 -1.26 4.92 -1.26C3.81 -1.26 3.33 -2.16 3.33 -3.57C3.33 -6.06 4.8 -9.15 6.84 -11.1C7.8 -12 8.76 -12.57 9.63 -12.57C10.62 -12.57 11.4 -11.76 11.4 -10.77Z"/>
+    <use href="#joint-q"/>
     <circle cx="7.65" cy="-17.8" r="2"/>
   </symbol>
   <symbol id="tau-hat" viewBox="0 -22 15 30">
@@ -76,7 +82,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
   <div class="hero-in">
     <h1><img src="images/factr_hex_icon_on_dark.svg" alt="" width="128" height="128"><span>FACTR <b>HEX</b></span></h1>
     <p class="sub">Sensing contact from joint&nbsp;motion and motor&nbsp;torque</p>
-    <p class="people"><span>Reno Zhao</span><span>Jiangshan (Frank) Gong</span><span>Zihe Liu</span></p>
+    <p class="people"><span>Qinyuhan(Reno) Zhao</span><span>Jiangshan (Frank) Gong</span><span>Zihe Liu</span></p>
     <p class="course">EECS C106A/206A final project, UC Berkeley, Fall 2026</p>
   </div>
   <div class="hint"><i></i>Scroll</div>
@@ -150,7 +156,7 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-s
 <main>
 <section class="paper wrap" id="intro" aria-labelledby="intro-title">
   <h2 id="intro-title"><span class="t">FACTR HEX</span> – Reproducing FACTR&nbsp;2 on Hexfellow</h2>
-  <p class="names"><span>Reno Zhao</span><span>Jiangshan (Frank) Gong</span><span>Zihe Liu</span></p>
+  <p class="names"><span>Qinyuhan(Reno) Zhao</span><span>Jiangshan (Frank) Gong</span><span>Zihe Liu</span></p>
   <div class="intro">
     <p>With the Lagrangian dynamics from class, we can compute the total torque at every joint of a robot arm. But how much of that torque comes from the arm itself, and how much from an external force? Knowing the external force matters for control and for robot learning, yet dedicated force sensors are expensive.</p>
     <p><a href="https://jasonjzliu.com/factr2/">FACTR&nbsp;2</a> proposes <b>Neural External Torque Estimation (NEXT)</b>: a neural network trained to predict the external torque on a Franka arm without any dedicated force sensor. Our project reproduces that training on our bimanual robot, the <b>Hexfellow</b>, and builds on it to realize admittance control and force-feedback teleoperation.</p>
@@ -441,7 +447,13 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
               </g>
               <g class="ov-sub">
                 <text x="150" y="111">65% copies, joint for joint</text><text x="150" y="249">native position mode</text>
-                <text x="480" y="111">q, q̇, motor torque at 100 Hz</text><text x="480" y="249">predicts free-motion torque</text>
+                <g transform="translate(389 111)" fill="var(--muted)" aria-label="q, q dot, motor torque at 100 Hz">
+                  <use href="#q" y="-12.73" width="8.68" height="17.36"/>
+                  <text x="10.5">,</text>
+                  <use href="#q-dot" x="16" y="-12.73" width="8.68" height="17.36"/>
+                  <text x="25" style="text-anchor:start">, motor torque at 100 Hz</text>
+                </g>
+                <text x="480" y="249">predicts free-motion torque</text>
                 <text x="810" y="111">τ<tspan dy="3" font-size="10">motor</tspan><tspan dy="-3"> − τ̂</tspan><tspan dy="3" font-size="10">free</tspan><tspan dy="-3"> − bias</tspan></text><text x="745" y="249">joint offset</text><text x="875" y="249">×0.1, capped</text>
               </g>
               <g class="ov-line" marker-end="url(#ov-ink)">
@@ -542,7 +554,7 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
           </div>
           <figure>
             <a class="illustration" href="images/leader_cad.png"><img src="images/leader_cad.png" width="1600" height="1600" alt="CAD rendering of the two mirrored leader arms, shared shoulder support and hand grips" loading="lazy"></a>
-            <figcaption>Reno Zhao’s leader arm design. The <a href="#printing">printed assembly</a> uses a tripod in place of the mast shown here.</figcaption>
+            <figcaption>Qinyuhan(Reno) Zhao’s leader arm design. The <a href="#printing">printed assembly</a> uses a tripod in place of the mast shown here.</figcaption>
           </figure>
         </div>
         <dl class="specs">
@@ -694,9 +706,9 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
         <table class="comparison">
           <thead><tr><th scope="col">Model</th><th scope="col">Inputs</th><th scope="col">Purpose</th></tr></thead>
           <tbody>
-            <tr><th scope="row">qv</th><td>Position q and velocity <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg></td><td>Establish a baseline using joint motion alone.</td></tr>
-            <tr><th scope="row">qv_te</th><td>q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> and tracking error q<sub>cmd</sub> − q</td><td>Capture how the servo responds to position error.</td></tr>
-            <tr><th scope="row">qv_dir</th><td>q, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> and last motion direction</td><td>Account for friction as each joint comes to rest.</td></tr>
+            <tr><th scope="row">qv</th><td>Position <svg class="variable" role="img" aria-label="q"><use href="#q"/></svg> and velocity <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg></td><td>Establish a baseline using joint motion alone.</td></tr>
+            <tr><th scope="row">qv_te</th><td><svg class="variable" role="img" aria-label="q"><use href="#q"/></svg>, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> and tracking error <span class="equation"><svg class="variable" role="img" aria-label="q"><use href="#q"/></svg><sub>cmd</sub> − <svg class="variable" role="img" aria-label="q"><use href="#q"/></svg></span></td><td>Capture how the servo responds to position error.</td></tr>
+            <tr><th scope="row">qv_dir</th><td><svg class="variable" role="img" aria-label="q"><use href="#q"/></svg>, <svg class="variable" role="img" aria-label="q dot"><use href="#q-dot"/></svg> and last motion direction</td><td>Account for friction as each joint comes to rest.</td></tr>
           </tbody>
         </table>
         <h4 id="sim-findings">Tracking error hid part of every push</h4>
@@ -780,7 +792,7 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
 
       <article class="topic" id="compliance">
         <h3>Admittance control during a hold and a reach</h3>
-        <p>Here the <a href="#estimator">same torque estimate</a> changes the robot’s own motion. Admittance control shifts the position reference <i>q</i><sub>ref</sub> in the direction of a push, letting the arm yield while its position servos keep tracking the reference.</p>
+        <p>Here the <a href="#estimator">same torque estimate</a> changes the robot’s own motion. Admittance control shifts the position reference <span class="equation"><svg class="variable" role="img" aria-label="q"><use href="#q"/></svg><sub>ref</sub></span> in the direction of a push, letting the arm yield while its position servos keep tracking the reference.</p>
         <figure class="control" id="compliance-graph">
           <a class="illustration" href="images/compliance.svg">
             <img src="images/compliance.svg" width="1000" height="952" loading="lazy" alt="A. Filtered external torque drives a mass–damper–spring model. Its offset is added to the fixed goal. B. A single admittance control loop takes the planned bottle reach and estimator 06 feedback, commands the arm and pauses the path until the arm returns.">
@@ -789,7 +801,7 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
           <figcaption>Compare the <a href="#compliance-real">fixed-pose test</a> with the <a href="#bottle-reach">bottle reach</a>. The dashed arrow controls when the planned motion advances.</figcaption>
         </figure>
         <h4 id="compliance-real">A · Returning to a fixed pose after a push</h4>
-        <p>We filter the torque at 6&nbsp;Hz, then ignore values inside a speed-dependent deadband. The remaining torque drives a model of each joint with virtual inertia <i>M</i>, damping <i>D</i> and stiffness <i>K</i>. We add the angular offset Δ<i>q</i> to the held goal <i>q</i><sub>d</sub> and limit the command. After release, the virtual spring brings the offset back to zero.</p>
+        <p>We filter the torque at 6&nbsp;Hz, then ignore values inside a speed-dependent deadband. The remaining torque drives a model of each joint with virtual inertia <i>M</i>, damping <i>D</i> and stiffness <i>K</i>. We add the angular offset <span class="equation">Δ<svg class="variable" role="img" aria-label="q"><use href="#q"/></svg></span> to the held goal <span class="equation"><svg class="variable" role="img" aria-label="q"><use href="#q"/></svg><sub>d</sub></span> and limit the command. After release, the virtual spring brings the offset back to zero.</p>
         <div class="split">
           <figure class="clip">
             <div class="media"><video aria-label="Joint-space admittance" muted loop playsinline controls preload="metadata"><source src="videos/compliance_real.mp4" type="video/mp4"></video><div class="ph"><b>Compliant control on the real Hexfellow</b>add videos/compliance_real.mp4</div></div>
@@ -889,7 +901,7 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
     <div class="head"><h2>Team and contributions</h2></div>
     <div class="team">
       <article class="member">
-        <h3>Reno Zhao</h3>
+        <h3>Qinyuhan(Reno) Zhao</h3>
         <p class="bio">Senior undergraduate, EECS</p>
         <p class="role">Leader arms, NEXT model, MuJoCo, IK planning</p>
         <ul>
@@ -897,6 +909,8 @@ pre{background:#f4f7f5;border:1px solid var(--line);border-radius:12px;padding:1
           <li>Designed and trained the NEXT model</li>
           <li>Built the MuJoCo pipeline</li>
           <li>IK planning and deployment</li>
+          <li>Designed the compliant controller and its admittance control law</li>
+          <li>Refined the website layout and control diagrams</li>
         </ul>
         <a href="https://github.com/RenoZhao19">github.com/RenoZhao19</a>
       </article>

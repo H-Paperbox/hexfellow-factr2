@@ -47,6 +47,7 @@ PNG files work as well. The image scales to the full article width and retains i
 | Design · Compliant controller | `videos/compliance_trajectory.mp4` in the expandable simulation notes |
 | Implementation · 3D printing | `images/leader_arms_tripod.jpg`, `images/leader_left_reference.jpg` |
 | Implementation · Teleoperation and training | `videos/teleop_real.mp4`, `videos/next_real_free.mp4` |
+| Results · External force estimate | `videos/teleop_in_contact.mp4` (camera clip over the estimated torque of the right arm, 8:7) |
 | Results · Feedback and stationary sensing | `videos/force_feedback_real.mp4`, `videos/next_monitor_push.mp4` (camera clip over the estimated torque of each arm, 8:7), `images/weight_truth_vs_estimate.png` |
 | Results · Admittance | `videos/compliance_real.mp4`, `videos/reach_pull_sim.mp4`, `videos/reach_pull_real.mp4` |
 

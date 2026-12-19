@@ -19,26 +19,36 @@ files/                     downloads, e.g. the tripod adapter STL
 
 Open `index.html` in a browser, or run `python3 -m http.server` in this folder and go to http://localhost:8000.
 
-## Media the page expects
+## Page structure
 
-A missing file shows a striped placeholder with its file name, so the page always works.
+The four project sections are Introduction (`#intro`), Design (`#design`), Implementation (`#implementation`) and Results (`#results`). The team and reference links follow the results. Each topic has a stable anchor in `index.html`. The introduction can be edited independently of the design topics.
 
-| File | What | Notes |
+### Adding the three control diagrams
+
+The three control figures show the signal path in text while the diagrams are being prepared. Save each graph under `images/`, find the corresponding figure in `index.html` and replace only its `<ol>…</ol>` with the image. Keep the figure ID and supply alt text describing the signals.
+
+| Design topic | Figure ID | Suggested file |
 |---|---|---|
-| `videos/hero.mp4` | Full-screen background on open | added: robot clip, then three teleop clips side by side, 9.8 s |
-| `videos/push_truth_vs_est.mp4` | NEXT estimate vs. ground truth (sim); not shown on the page at the moment | added |
-| `videos/next_real_free.mp4` | Introduction video reel, clip 3: free-motion data collection on the real Hexfellow | added |
-| `videos/leader_to_sim.mp4` | Leader-arm teleop in simulation; not shown on the page at the moment | added |
-| `videos/teleop_real.mp4` | Introduction video reel, clip 1: leader-arm teleop on the real Hexfellow | added |
-| `videos/force_feedback_real.mp4` | Introduction video reel, clip 2: teleop with force feedback to the leader arm | 4:3 works best |
-| `videos/compliance_real.mp4` | Introduction video reel, clip 4: admittance control at a fixed point on the real Hexfellow | added |
-| `videos/reach_pull_sim.mp4` | Reach for an object, pushed away, come back (sim); not shown on the page at the moment | 4:3 works best |
-| `videos/reach_pull_real.mp4` | Introduction video reel, clip 5: admittance control along a trajectory (reach for the bottle) on the real Hexfellow | 4:3 works best |
-| `videos/compliance_trajectory.mp4` | Results, Closing the loop: tracking a line | added |
-| `videos/compliance_fixed_goal.mp4` | Results, Closing the loop: holding a fixed goal | screen recording, any aspect (letterboxed) |
-| (link) | Tripod mount | linked to Reno's repo, branch Add-tripod-mount: https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design/tree/Add-tripod-mount/Tripod_mount |
+| External force estimator | `estimator-graph` | `images/estimator.svg` |
+| Force feedback | `feedback-graph` | `images/feedback.svg` |
+| Compliant controller | `compliance-graph` | `images/compliance.svg` |
 
-To use a different file name, change the `src` in `index.html`.
+PNG files work as well. The image scales to the full article width and retains its aspect ratio.
+
+## Media by section
+
+| Section | Files |
+|---|---|
+| Header | `videos/hero.mp4`, `images/hero_poster.jpg` |
+| Introduction | Five clips from Implementation and Results show teleoperation, force feedback, data collection, fixed-point compliance and the reaching task. |
+| Design · Leader arms | `images/leader_cad.png` from the [leader CAD project](https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design) (`Images/Bimanual_symmetric_overview.png`) |
+| Design · Simulation | `videos/leader_to_sim.mp4`, `videos/push_truth_vs_est.mp4` |
+| Design · Control panel | `images/teleop_panel.png`, an offline rendering of the [panel templates](https://github.com/RenoZhao19/HexFellow_MacOS_Sim/tree/teleop/scripts/panel) |
+| Design · Compliant controller | `videos/compliance_trajectory.mp4` in the expandable simulation notes |
+| Implementation · 3D printing | `images/leader_arms_tripod.jpg`, `images/leader_left_reference.jpg` |
+| Implementation · Teleoperation and training | `videos/teleop_real.mp4`, `videos/next_real_free.mp4` |
+| Results · Feedback and stationary sensing | `videos/force_feedback_real.mp4`, `images/weight_truth_vs_estimate.png` |
+| Results · Admittance | `videos/compliance_real.mp4`, `videos/reach_pull_sim.mp4`, `videos/reach_pull_real.mp4` |
 
 ### Compress videos before committing
 
@@ -69,10 +79,6 @@ ffmpeg -i IMG_1074.mov -ss 5.5 -t 5.2 -i IMG_0993.mov -ss 9.5 -t 5.2 -i IMG_0994
 ```
 
 Also refresh `images/hero_poster.jpg` (shown until the video starts): `ffmpeg -i clip.mov -frames:v 1 -vf scale=1600:-2 -q:v 4 images/hero_poster.jpg`.
-
-## Still to fill in
-
-Search `index.html` for `class="todo"` (highlighted in yellow on the page): real-robot results and the STL link. The slides button is commented out in the paper header; the step tags in Introduction (Done / In progress / Next) should be kept current.
 
 ## Publish
 

@@ -41,7 +41,7 @@ Teal arrows carry joint measurements. Orange arrows carry the same estimated ext
 |---|---|
 | Header | `videos/hero.mp4`, `images/hero_poster.jpg` |
 | Introduction | Five clips from Implementation and Results show teleoperation, force feedback, data collection, fixed-point compliance and the reaching task. |
-| Design · Simulation | `videos/leader_to_sim.mp4`, `videos/push_truth_vs_est.mp4` |
+| Design · System overview | The block diagram is inline SVG in `index.html`. |
 | Implementation · Leader arms | `images/leader_cad.png` from the [leader CAD project](https://github.com/RenoZhao19/Hexfellow-Teleop-Leader-Arm-Design) (`Images/Bimanual_symmetric_overview.png`) |
 | Implementation · 3D printing | `images/leader_arms_tripod.jpg`, `images/leader_left_reference.jpg` |
 | Implementation · Control panel | Five zoomable screenshots in the panel gallery. `images/panel_connection.webp`, `images/panel_trajectory.webp`, `images/panel_teleop.webp`, `images/panel_compliance.webp`, `images/panel_grasp.webp` |
